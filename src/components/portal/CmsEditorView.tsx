@@ -1,0 +1,570 @@
+import React, { useState } from 'react';
+import { Trash2, Plus, CheckCircle2, ExternalLink, Upload } from 'lucide-react';
+import { useEton } from '../../context/EtonContext';
+import { Course, Entity, NewsEventItem, TeamMember } from '../../types/eton';
+import { R2Folder, uploadImageToR2 } from '../../lib/r2Upload';
+
+export const CmsEditorView: React.FC = () => {
+  const {
+    db,
+    hasPermission,
+    setViewMode,
+    updateSiteContent,
+    saveEntity,
+    deleteEntity,
+    saveTeamMember,
+    deleteTeamMember,
+    saveCourse,
+    deleteCourse,
+    saveNewsEvent,
+    deleteNewsEvent,
+  } = useEton();
+
+  const [tab, setTab] = useState<'general' | 'entities' | 'team' | 'courses' | 'updates'>('general');
+  const [savedToast, setSavedToast] = useState<string | null>(null);
+
+  // General form state
+  const [heroTitle, setHeroTitle] = useState(db.siteContent.heroTitle);
+  const [heroSubtitle, setHeroSubtitle] = useState(db.siteContent.heroSubtitle);
+  const [aboutHeading, setAboutHeading] = useState(db.siteContent.aboutHeading);
+  const [aboutIntro, setAboutIntro] = useState(db.siteContent.aboutIntro);
+  const [aboutMission, setAboutMission] = useState(db.siteContent.aboutMission);
+  const [aboutVision, setAboutVision] = useState(db.siteContent.aboutVision);
+  const [contactEmail, setContactEmail] = useState(db.siteContent.contactEmail);
+  const [contactPhone, setContactPhone] = useState(db.siteContent.contactPhone);
+  const [contactLocation, setContactLocation] = useState(db.siteContent.contactLocation);
+  const [heroImageUrl, setHeroImageUrl] = useState(db.siteContent.heroImageUrl);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
+
+  // New entity state
+  const [entName, setEntName] = useState('');
+  const [entShort, setEntShort] = useState('');
+  const [entType, setEntType] = useState('Private Initiative');
+  const [entTagline, setEntTagline] = useState('');
+  const [entDesc, setEntDesc] = useState('');
+
+  // New team state
+  const [tmName, setTmName] = useState('');
+  const [tmRole, setTmRole] = useState('');
+  const [tmEntity, setTmEntity] = useState(db.entities[0]?.id || 'eton-org');
+  const [tmBio, setTmBio] = useState('');
+  const [tmImageUrl, setTmImageUrl] = useState('');
+
+  // New course state
+  const [cTitle, setCTitle] = useState('');
+  const [cEntity, setCEntity] = useState(db.entities[0]?.id || 'eton-academy');
+  const [cCategory, setCCategory] = useState('Leadership');
+  const [cDuration, setCDuration] = useState('4 Weeks');
+  const [cInstructor, setCInstructor] = useState('');
+  const [cDesc, setCDesc] = useState('');
+  const [cImageUrl, setCImageUrl] = useState('');
+
+  // New news/event state
+  const [nTitle, setNTitle] = useState('');
+  const [nKind, setNKind] = useState<NewsEventItem['kind']>('News');
+  const [nDate, setNDate] = useState('2027-02-15');
+  const [nLocation, setNLocation] = useState('Kigali Campus');
+  const [nSummary, setNSummary] = useState('');
+
+  if (!hasPermission('cms_edit')) {
+    return (
+      <div className="bg-white border border-[#E3DFD6] rounded-lg p-8 text-sm text-[#525E58]">
+        Website CMS editing requires the Website CMS Editor permission from the Founder &amp; CEO.
+      </div>
+    );
+  }
+
+  const flash = (msg: string) => {
+    setSavedToast(msg);
+    setTimeout(() => setSavedToast(null), 3200);
+  };
+
+  const handleR2Upload = async (
+    file: File | undefined,
+    folder: R2Folder,
+    onSuccess: (url: string) => void
+  ) => {
+    if (!file) return;
+    setUploadingSlot(folder);
+    setUploadNotice(null);
+    const res = await uploadImageToR2(file, folder);
+    setUploadingSlot(null);
+    if (res.ok && res.publicUrl) {
+      onSuccess(res.publicUrl);
+      flash('Uploaded image to Cloudflare R2.');
+    } else {
+      setUploadNotice(res.error || 'Unable to upload image right now.');
+    }
+  };
+
+  const handleSaveGeneral = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSiteContent({
+      heroTitle,
+      heroSubtitle,
+      heroImageUrl: heroImageUrl.trim() || db.siteContent.heroImageUrl,
+      aboutHeading,
+      aboutIntro,
+      aboutMission,
+      aboutVision,
+      contactEmail,
+      contactPhone,
+      contactLocation,
+    });
+    flash('Public website copy updated live.');
+  };
+
+  const handleAddEntity = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!entName.trim()) return;
+    const entity: Entity = {
+      id: `eton-${Date.now()}`,
+      name: entName.trim(),
+      shortName: entShort.trim() || entName.trim().slice(0, 14),
+      legalType: entType.trim() || 'Affiliated Entity',
+      tagline: entTagline.trim() || 'Independent ETON ecosystem member.',
+      description: entDesc.trim() || 'Managed under unified digital identity with independent operations.',
+      focusAreas: ['Capacity Building'],
+      location: 'Kigali, Rwanda',
+      established: '2026',
+      visiblePublicly: true,
+    };
+    saveEntity(entity);
+    setEntName(''); setEntShort(''); setEntTagline(''); setEntDesc('');
+    flash('Affiliated entity added to live site.');
+  };
+
+  const handleAddTeam = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tmName.trim() || !tmRole.trim()) return;
+    const initials = tmName
+      .trim()
+      .split(/\s+/)
+      .map((s) => s[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+    const member: TeamMember = {
+      id: `tm-${Date.now()}`,
+      name: tmName.trim(),
+      role: tmRole.trim(),
+      entityId: tmEntity,
+      bio: tmBio.trim() || 'Serving across the ETON Ecosystem.',
+      imageUrl: tmImageUrl.trim() || undefined,
+      initials,
+      email: `${tmName.trim().toLowerCase().replace(/\s+/g, '.')}@eton.rw`,
+      visiblePublicly: true,
+    };
+    saveTeamMember(member);
+    setTmName(''); setTmRole(''); setTmBio(''); setTmImageUrl('');
+    flash('Team member published to website.');
+  };
+
+  const handleAddCourse = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cTitle.trim()) return;
+    const course: Course = {
+      id: `crs-${Date.now()}`,
+      title: cTitle.trim(),
+      entityId: cEntity,
+      category: cCategory,
+      level: 'Foundation',
+      duration: cDuration,
+      instructor: cInstructor.trim() || 'ETON Faculty',
+      description: cDesc.trim() || 'Practical module-based training inside the ETON Ecosystem.',
+      outcomes: ['Apply structured concepts in a real community or enterprise context'],
+      imageUrl: cImageUrl.trim() || undefined,
+      publiclyListed: true,
+      enrollmentCount: 1,
+      certificateTitle: `Certificate in ${cTitle.trim()}`,
+      lessons: [
+        {
+          id: `les-${Date.now()}-1`,
+          title: 'Introduction & Practical Objectives',
+          format: 'Reading',
+          duration: '15 min',
+          summary: 'Overview of learning expectations and passport evidence requirements.',
+          content: 'Welcome to this course. Review the practical outcomes and connect with peers inside your entity chat channel.',
+        },
+      ],
+    };
+    saveCourse(course);
+    setCTitle(''); setCInstructor(''); setCDesc(''); setCImageUrl('');
+    flash('Course published to public catalog (login required to open).');
+  };
+
+  const handleAddNews = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nTitle.trim()) return;
+    const item: NewsEventItem = {
+      id: `ne-${Date.now()}`,
+      title: nTitle.trim(),
+      kind: nKind,
+      entityId: db.entities[0]?.id || 'eton-org',
+      date: nDate,
+      location: nLocation.trim() || 'Kigali',
+      summary: nSummary.trim(),
+      published: true,
+    };
+    saveNewsEvent(item);
+    setNTitle(''); setNSummary('');
+    flash('Update added to institutional calendar.');
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs text-[#8E6126]">Live Content Management</p>
+          <h1 className="font-display text-3xl font-medium text-[#143227]">Website CMS</h1>
+          <p className="mt-1 text-sm text-[#525E58]">
+            Changes saved here immediately update the public landing page, entities, team directory, and public course catalog.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setViewMode('public')}
+          className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#CDC7BA] bg-white hover:bg-[#F2F0EA] text-xs font-medium text-[#143227] rounded-md self-start whitespace-nowrap shrink-0"
+        >
+          <span>Preview Public Site</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {savedToast && (
+        <div className="flex items-center gap-2 p-3 rounded-md bg-[#E9EFEA] border border-[#C6D5CA] text-sm text-[#143227]">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{savedToast}</span>
+        </div>
+      )}
+
+      {uploadNotice && (
+        <div className="p-3 rounded-md bg-[#F5EFE4] border border-[#E3D5BD] text-sm text-[#543A16]">
+          {uploadNotice}
+        </div>
+      )}
+
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EFECE5] rounded-md">
+        {(
+          [
+            ['general', 'Hero & About'],
+            ['entities', `Companies (${db.entities.length})`],
+            ['team', `Team (${db.team.length})`],
+            ['courses', `Courses (${db.courses.length})`],
+            ['updates', `Updates (${db.newsEvents.length})`],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`px-3.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
+              tab === id ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'general' && (
+        <form onSubmit={handleSaveGeneral} className="bg-white border border-[#E3DFD6] rounded-lg p-6 space-y-4">
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Headline</label>
+              <input type="text" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Subtitle</label>
+              <textarea rows={2} value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Image URL (Cloudflare R2)</label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={heroImageUrl}
+                  onChange={(e) => setHeroImageUrl(e.target.value)}
+                  placeholder="https://media.yourdomain.com/eton/hero/..."
+                  className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+                />
+                <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingSlot === 'hero' ? 'Uploading…' : 'Upload to R2'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      void handleR2Upload(f, 'hero', setHeroImageUrl);
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#525E58] mb-1">Who We Are Heading</label>
+              <input type="text" value={aboutHeading} onChange={(e) => setAboutHeading(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#525E58] mb-1">Who We Are Intro</label>
+              <textarea rows={2} value={aboutIntro} onChange={(e) => setAboutIntro(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-[#525E58] mb-1">Mission</label>
+                <textarea rows={2} value={aboutMission} onChange={(e) => setAboutMission(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#525E58] mb-1">Vision</label>
+                <textarea rows={2} value={aboutVision} onChange={(e) => setAboutVision(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#E3DFD6]">
+              <div>
+                <label className="block text-xs font-medium text-[#525E58] mb-1">Contact Email</label>
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#525E58] mb-1">Contact Phone</label>
+                <input type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#525E58] mb-1">Location</label>
+                <input type="text" value={contactLocation} onChange={(e) => setContactLocation(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" className="px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md">
+            Save Public Website Copy
+          </button>
+        </form>
+      )}
+
+      {tab === 'entities' && (
+        <div className="space-y-5">
+          <form onSubmit={handleAddEntity} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#143227]">Add Affiliated Company / Entity</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" required value={entName} onChange={(e) => setEntName(e.target.value)} placeholder="Legal entity name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={entShort} onChange={(e) => setEntShort(e.target.value)} placeholder="Short tab label" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={entType} onChange={(e) => setEntType(e.target.value)} placeholder="Legal type" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <input type="text" value={entTagline} onChange={(e) => setEntTagline(e.target.value)} placeholder="Short tagline" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <input type="text" value={entDesc} onChange={(e) => setEntDesc(e.target.value)} placeholder="Brief institutional description" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+              <Plus className="w-4 h-4" /> Add Entity
+            </button>
+          </form>
+
+          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+            {db.entities.map((ent) => (
+              <div key={ent.id} className="p-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-medium text-[#143227]">{ent.name}</p>
+                  <p className="text-xs text-[#6C7771]">{ent.legalType} · {ent.location} · Est. {ent.established}</p>
+                  <p className="text-sm text-[#525E58] mt-1">{ent.tagline}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => saveEntity({ ...ent, visiblePublicly: !ent.visiblePublicly })}
+                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                  >
+                    {ent.visiblePublicly ? 'Visible' : 'Hidden'}
+                  </button>
+                  {db.entities.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => deleteEntity(ent.id)}
+                      aria-label={`Remove ${ent.name}`}
+                      className="p-2 text-[#6C7771] hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'team' && (
+        <div className="space-y-5">
+          <form onSubmit={handleAddTeam} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#143227]">Add Team Member</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" required value={tmName} onChange={(e) => setTmName(e.target.value)} placeholder="Full name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" required value={tmRole} onChange={(e) => setTmRole(e.target.value)} placeholder="Role / Title" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <select value={tmEntity} onChange={(e) => setTmEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+                {db.entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </select>
+            </div>
+            <input type="text" value={tmBio} onChange={(e) => setTmBio(e.target.value)} placeholder="Short leadership biography" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={tmImageUrl}
+                onChange={(e) => setTmImageUrl(e.target.value)}
+                placeholder="Portrait URL (optional — Cloudflare R2)"
+                className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+              />
+              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingSlot === 'team' ? 'Uploading…' : 'Upload to R2'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    void handleR2Upload(f, 'team', setTmImageUrl);
+                  }}
+                />
+              </label>
+            </div>
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+              <Plus className="w-4 h-4" /> Add Member
+            </button>
+          </form>
+
+          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+            {db.team.map((m) => (
+              <div key={m.id} className="p-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-medium text-[#143227]">{m.name} — <span className="font-normal text-[#525E58]">{m.role}</span></p>
+                  <p className="text-sm text-[#525E58] mt-1">{m.bio}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => saveTeamMember({ ...m, visiblePublicly: !m.visiblePublicly })}
+                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                  >
+                    {m.visiblePublicly ? 'Visible' : 'Hidden'}
+                  </button>
+                  <button type="button" onClick={() => deleteTeamMember(m.id)} aria-label={`Remove ${m.name}`} className="p-2 text-[#6C7771] hover:text-red-700">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'courses' && (
+        <div className="space-y-5">
+          <form onSubmit={handleAddCourse} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#143227]">Publish New Course</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" required value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Course title" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <select value={cEntity} onChange={(e) => setCEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+                {db.entities.map((e) => <option key={e.id} value={e.id}>{e.shortName}</option>)}
+              </select>
+              <input type="text" value={cDuration} onChange={(e) => setCDuration(e.target.value)} placeholder="Duration" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" value={cCategory} onChange={(e) => setCCategory(e.target.value)} placeholder="Category" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={cInstructor} onChange={(e) => setCInstructor(e.target.value)} placeholder="Instructor name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <input type="text" value={cDesc} onChange={(e) => setCDesc(e.target.value)} placeholder="Course overview" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={cImageUrl}
+                onChange={(e) => setCImageUrl(e.target.value)}
+                placeholder="Course cover URL (optional — Cloudflare R2)"
+                className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+              />
+              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingSlot === 'courses' ? 'Uploading…' : 'Upload to R2'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    void handleR2Upload(f, 'courses', setCImageUrl);
+                  }}
+                />
+              </label>
+            </div>
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+              <Plus className="w-4 h-4" /> Publish Course
+            </button>
+          </form>
+
+          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+            {db.courses.map((c) => (
+              <div key={c.id} className="p-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-medium text-[#143227]">{c.title}</p>
+                  <p className="text-xs text-[#6C7771]">{c.category} · {c.level} · {c.duration} · {c.lessons.length} modules</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => saveCourse({ ...c, publiclyListed: !c.publiclyListed })}
+                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                  >
+                    {c.publiclyListed ? 'Listed Publicly' : 'Internal Only'}
+                  </button>
+                  <button type="button" onClick={() => deleteCourse(c.id)} aria-label={`Delete ${c.title}`} className="p-2 text-[#6C7771] hover:text-red-700">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'updates' && (
+        <div className="space-y-5">
+          <form onSubmit={handleAddNews} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#143227]">Post News or Event</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" required value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Headline" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <select value={nKind} onChange={(e) => setNKind(e.target.value as NewsEventItem['kind'])} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+                <option value="News">News</option>
+                <option value="Event">Event</option>
+                <option value="Update">Update</option>
+              </select>
+              <input type="date" value={nDate} onChange={(e) => setNDate(e.target.value)} className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" value={nLocation} onChange={(e) => setNLocation(e.target.value)} placeholder="Location" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" required value={nSummary} onChange={(e) => setNSummary(e.target.value)} placeholder="Short summary" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            </div>
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+              <Plus className="w-4 h-4" /> Publish Update
+            </button>
+          </form>
+
+          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+            {db.newsEvents.map((item) => (
+              <div key={item.id} className="p-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs text-[#6C7771]">{item.kind} · {item.date} · {item.location}</p>
+                  <p className="font-medium text-[#143227] mt-0.5">{item.title}</p>
+                  <p className="text-sm text-[#525E58] mt-1">{item.summary}</p>
+                </div>
+                <button type="button" onClick={() => deleteNewsEvent(item.id)} aria-label={`Delete ${item.title}`} className="p-2 text-[#6C7771] hover:text-red-700 shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

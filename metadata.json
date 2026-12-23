@@ -1,0 +1,6 @@
+{
+  "name": "ETON Ecosystem Platform",
+  "description": "Public institutional portal, CMS, learning academy, real-time mentorship chats, Individual Development Passport, and Founder & CEO single-identity permission governance across ETON entities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
