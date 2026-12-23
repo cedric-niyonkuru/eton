@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
   Course,
+  CourseLesson,
   DevelopmentStage,
   Entity,
   EtonDatabase,
@@ -18,9 +19,18 @@ import {
 import { INITIAL_SEED } from '../data/seed';
 import { TRANSLATIONS } from '../data/translations';
 
-const STORAGE_KEY = 'eton_ecosystem_db_v1';
+const STORAGE_KEY = 'eton_ecosystem_db_v2';
 const SESSION_KEY = 'eton_ecosystem_session_v1';
 const LANG_KEY = 'eton_ecosystem_lang_v1';
+
+export type PublicPage =
+  | 'home'
+  | 'about'
+  | 'companies'
+  | 'team'
+  | 'courses'
+  | 'updates'
+  | 'resources';
 
 export type WorkspaceTab =
   | 'overview'
@@ -40,6 +50,8 @@ interface EtonContextValue {
   currentUser: UserAccount | null;
   viewMode: 'public' | 'portal';
   setViewMode: (mode: 'public' | 'portal') => void;
+  publicPage: PublicPage;
+  navigatePublic: (page: PublicPage, courseId?: string | null) => void;
   activeTab: WorkspaceTab;
   setActiveTab: (tab: WorkspaceTab) => void;
   activeEntityFilter: string;
@@ -47,11 +59,18 @@ interface EtonContextValue {
   selectedCourseId: string | null;
   setSelectedCourseId: (courseId: string | null) => void;
   authModalOpen: boolean;
-  authModalMode: 'login' | 'request';
+  authModalMode: 'login' | 'signup';
   authModalReason: string | null;
-  openAuthModal: (mode?: 'login' | 'request', reason?: string, pendingCourseId?: string) => void;
+  openAuthModal: (mode?: 'login' | 'signup', reason?: string, pendingCourseId?: string) => void;
   closeAuthModal: () => void;
   login: (email: string, password: string) => { ok: boolean; error?: string };
+  registerAccount: (input: {
+    name: string;
+    email: string;
+    password: string;
+    primaryEntityId?: string;
+    goal?: string;
+  }) => { ok: boolean; error?: string };
   loginAsUserId: (userId: string) => void;
   logout: () => void;
   requestCourseAccess: (courseId: string) => void;
@@ -121,6 +140,8 @@ interface EtonContextValue {
   deleteTeamMember: (memberId: string) => void;
   saveCourse: (course: Course) => void;
   deleteCourse: (courseId: string) => void;
+  addCourseLesson: (courseId: string, lesson: Omit<CourseLesson, 'id'>) => void;
+  deleteCourseLesson: (courseId: string, lessonId: string) => void;
   saveNewsEvent: (item: NewsEventItem) => void;
   deleteNewsEvent: (id: string) => void;
   resetDemoData: () => void;
@@ -169,15 +190,57 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
+  const parsePath = useCallback((): { page: PublicPage; courseId: string | null } => {
+    if (typeof window === 'undefined') return { page: 'home', courseId: null };
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (path === '/about') return { page: 'about', courseId: null };
+    if (path === '/companies' || path === '/entities') return { page: 'companies', courseId: null };
+    if (path === '/team') return { page: 'team', courseId: null };
+    if (path === '/updates' || path === '/news') return { page: 'updates', courseId: null };
+    if (path === '/resources' || path === '/library') return { page: 'resources', courseId: null };
+    if (path === '/courses') return { page: 'courses', courseId: null };
+    if (path.startsWith('/courses/')) {
+      return { page: 'courses', courseId: decodeURIComponent(path.slice('/courses/'.length)) };
+    }
+    return { page: 'home', courseId: null };
+  }, []);
+
+  const [publicPage, setPublicPage] = useState<PublicPage>(() => parsePath().page);
   const [viewMode, setViewMode] = useState<'public' | 'portal'>('public');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [activeEntityFilter, setActiveEntityFilter] = useState<string>('all');
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(() => parsePath().courseId);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'request'>('login');
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [authModalReason, setAuthModalReason] = useState<string | null>(null);
   const [pendingCourseId, setPendingCourseId] = useState<string | null>(null);
+
+  const navigatePublic = useCallback((page: PublicPage, courseId?: string | null) => {
+    setPublicPage(page);
+    setViewMode('public');
+    const targetPath =
+      page === 'home'
+        ? '/'
+        : page === 'courses' && courseId
+          ? `/courses/${encodeURIComponent(courseId)}`
+          : `/${page}`;
+    if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => {
+      const next = parsePath();
+      setPublicPage(next.page);
+      setViewMode('public');
+      if (next.courseId) setSelectedCourseId(next.courseId);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [parsePath]);
 
   useEffect(() => {
     try {
@@ -230,7 +293,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const openAuthModal = useCallback(
-    (mode: 'login' | 'request' = 'login', reason?: string, courseId?: string) => {
+    (mode: 'login' | 'signup' = 'login', reason?: string, courseId?: string) => {
       setAuthModalMode(mode);
       setAuthModalReason(reason || null);
       if (courseId) setPendingCourseId(courseId);
@@ -267,7 +330,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const normalized = email.trim().toLowerCase();
       const user = db.users.find((u) => u.email.toLowerCase() === normalized);
       if (!user) {
-        return { ok: false, error: 'No active identity matches that email. Request an account below.' };
+        return { ok: false, error: 'No account found for that email. Switch to Create Account to get started.' };
       }
       if (user.password !== password.trim()) {
         return { ok: false, error: 'Incorrect password. Try one of the quick demo accounts below.' };
@@ -276,6 +339,87 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ok: true };
     },
     [db.users, completeSignIn]
+  );
+
+  const registerAccount = useCallback(
+    (input: {
+      name: string;
+      email: string;
+      password: string;
+      primaryEntityId?: string;
+      goal?: string;
+    }) => {
+      const name = input.name.trim();
+      const email = input.email.trim().toLowerCase();
+      const password = input.password.trim();
+      if (!name || !email.includes('@') || password.length < 4) {
+        return { ok: false, error: 'Enter your full name, a valid email, and a password (at least 4 characters).' };
+      }
+      if (db.users.some((u) => u.email.toLowerCase() === email)) {
+        return { ok: false, error: 'An ETON account already exists for that email. Sign in instead so you keep one lifelong identity.' };
+      }
+      const entityId = input.primaryEntityId || 'eton-academy';
+      const seq = String(db.users.length + 101).padStart(4, '0');
+      const newUser: UserAccount = {
+        id: `usr-${Date.now()}`,
+        identityCode: `ETON-ID-${seq}`,
+        name,
+        email,
+        password,
+        relationshipLabel: 'Student',
+        entityIds: [entityId],
+        permissions: ['learn', 'chat'],
+        enrolledCourseIds: pendingCourseId ? [pendingCourseId] : [],
+        completedLessonIds: [],
+        status: 'active',
+        employmentNote: input.goal?.trim() || 'Self-registered learner account across ETON Ecosystem.',
+        joinedAt: todayDate(),
+        roleHistory: [
+          {
+            id: `rh-${Date.now()}`,
+            date: todayDate(),
+            label: 'Student',
+            entityIds: [entityId],
+            note: 'Created lifelong ETON learning identity.',
+            changedBy: 'Self-Registration',
+          },
+        ],
+        passport: {
+          passportCode: `ETON-PSP-${seq}`,
+          verifiedIdentity: true,
+          location: 'Rwanda',
+          phone: '',
+          education: 'Not yet recorded',
+          practicalSkills: [],
+          trainingHistory: [],
+          projects: [],
+          leadershipRecord: [],
+          practicalEvidence: [],
+          assessments: [],
+          currentStage: 'Stage 1 · Foundation',
+          nextTargets: ['Complete first enrolled course lesson', 'Take the comprehension check to earn your certificate'],
+          certificates: [],
+        },
+      };
+      setDb((prev) => ({
+        ...prev,
+        users: [...prev.users, newUser],
+        auditLog: [
+          {
+            id: `aud-${Date.now()}`,
+            timestamp: nowStamp(),
+            actorName: name,
+            action: 'Created Account',
+            targetName: name,
+            details: `Self-registered lifelong identity ${newUser.identityCode}.`,
+          },
+          ...prev.auditLog,
+        ],
+      }));
+      completeSignIn(newUser);
+      return { ok: true };
+    },
+    [db.users, pendingCourseId, completeSignIn]
   );
 
   const loginAsUserId = useCallback(
@@ -942,6 +1086,31 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   }, []);
 
+  const addCourseLesson = useCallback((courseId: string, lesson: Omit<CourseLesson, 'id'>) => {
+    setDb((prev) => ({
+      ...prev,
+      courses: prev.courses.map((c) =>
+        c.id === courseId
+          ? {
+              ...c,
+              lessons: [...c.lessons, { ...lesson, id: `les-${Date.now()}` }],
+            }
+          : c
+      ),
+    }));
+  }, []);
+
+  const deleteCourseLesson = useCallback((courseId: string, lessonId: string) => {
+    setDb((prev) => ({
+      ...prev,
+      courses: prev.courses.map((c) =>
+        c.id === courseId
+          ? { ...c, lessons: c.lessons.filter((l) => l.id !== lessonId) }
+          : c
+      ),
+    }));
+  }, []);
+
   const saveNewsEvent = useCallback((item: NewsEventItem) => {
     setDb((prev) => {
       const exists = prev.newsEvents.some((n) => n.id === item.id);
@@ -980,6 +1149,8 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentUser,
         viewMode,
         setViewMode,
+        publicPage,
+        navigatePublic,
         activeTab,
         setActiveTab,
         activeEntityFilter,
@@ -992,6 +1163,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openAuthModal,
         closeAuthModal,
         login,
+        registerAccount,
         loginAsUserId,
         logout,
         requestCourseAccess,
@@ -1017,6 +1189,8 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         deleteTeamMember,
         saveCourse,
         deleteCourse,
+        addCourseLesson,
+        deleteCourseLesson,
         saveNewsEvent,
         deleteNewsEvent,
         resetDemoData,

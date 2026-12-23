@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowLeft, CheckCircle2, Circle, Award, PlayCircle, Headphones, BookOpen, Compass } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Award, PlayCircle, Headphones, BookOpen, Compass, Printer, X } from 'lucide-react';
 import { useEton } from '../../context/EtonContext';
 import { ResilientImage } from '../ResilientImage';
 import { CourseLesson } from '../../types/eton';
+import { getYouTubeEmbedUrl } from '../../lib/youtube';
 
 function LessonIcon({ format }: { format: CourseLesson['format'] }) {
   if (format === 'Video') return <PlayCircle className="w-4 h-4 shrink-0" />;
@@ -26,6 +27,9 @@ export const CoursesView: React.FC = () => {
 
   const [scope, setScope] = useState<'enrolled' | 'catalog'>('catalog');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [quizError, setQuizError] = useState<string | null>(null);
+  const [showCertModal, setShowCertModal] = useState(false);
 
   if (!currentUser) return null;
 
@@ -142,10 +146,14 @@ export const CoursesView: React.FC = () => {
                       </button>
                     )}
                     {earnedCert && (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#143227]">
+                      <button
+                        type="button"
+                        onClick={() => setShowCertModal(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#F5EFE4] border border-[#E3D5BD] text-xs font-medium text-[#543A16] hover:bg-[#ede4d4] whitespace-nowrap shrink-0"
+                      >
                         <Award className="w-4 h-4 text-[#8E6126]" />
-                        <span>Certificate issued ({earnedCert.credentialCode})</span>
-                      </span>
+                        <span>View Certificate ({earnedCert.credentialCode})</span>
+                      </button>
                     )}
                   </>
                 ) : (
@@ -197,33 +205,98 @@ export const CoursesView: React.FC = () => {
             <div className="lg:col-span-8 bg-white border border-[#E3DFD6] rounded-lg p-6 sm:p-8 flex flex-col justify-between">
               {activeLesson ? (
                 <>
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-[#8E6126] font-medium">
-                      <LessonIcon format={activeLesson.format} />
-                      <span>
-                        {activeLesson.format} · {activeLesson.duration}
-                      </span>
+                  <div className="space-y-5">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-[#8E6126] font-medium">
+                        <LessonIcon format={activeLesson.format} />
+                        <span>
+                          {activeLesson.format} · {activeLesson.duration}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-display text-2xl font-medium text-[#143227]">
+                        {activeLesson.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm font-medium text-[#525E58]">
+                        {activeLesson.summary}
+                      </p>
                     </div>
-                    <h3 className="mt-2 font-display text-2xl font-medium text-[#143227]">
-                      {activeLesson.title}
-                    </h3>
-                    <p className="mt-2 text-sm font-medium text-[#525E58]">
-                      {activeLesson.summary}
-                    </p>
-                    <div className="mt-6 p-5 bg-[#FAF9F6] border border-[#E3DFD6] rounded-md">
+
+                    {(() => {
+                      const embedUrl = getYouTubeEmbedUrl(activeLesson.videoUrl);
+                      if (!embedUrl) return null;
+                      return (
+                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#E3DFD6] bg-[#18221E]">
+                          <iframe
+                            src={embedUrl}
+                            title={activeLesson.title}
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            allowFullScreen
+                          />
+                        </div>
+                      );
+                    })()}
+
+                    <div className="p-5 bg-[#FAF9F6] border border-[#E3DFD6] rounded-md">
                       <p className="text-[15px] leading-[1.75] text-[#18221E]">
                         {activeLesson.content}
                       </p>
                     </div>
+
+                    {activeLesson.checkQuestion && (
+                      <div className="p-5 bg-white border border-[#E3DFD6] rounded-md space-y-3">
+                        <p className="text-xs font-medium text-[#8E6126]">Lesson Check (Required to Verify Completion)</p>
+                        <p className="text-sm font-medium text-[#18221E]">{activeLesson.checkQuestion.prompt}</p>
+                        <div className="space-y-2">
+                          {activeLesson.checkQuestion.options.map((opt, idx) => (
+                            <label
+                              key={idx}
+                              className={`flex items-start gap-2.5 p-2.5 rounded-md border text-sm cursor-pointer transition-colors ${
+                                quizAnswers[activeLesson.id] === idx
+                                  ? 'border-[#143227] bg-[#E9EFEA]/50'
+                                  : 'border-[#E3DFD6] hover:bg-[#FAF9F6]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={`quiz-${activeLesson.id}`}
+                                checked={quizAnswers[activeLesson.id] === idx}
+                                onChange={() => {
+                                  setQuizAnswers((prev) => ({ ...prev, [activeLesson.id]: idx }));
+                                  setQuizError(null);
+                                }}
+                                className="mt-0.5 accent-[#143227]"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </div>
+                        {quizError && (
+                          <p className="text-xs text-red-700">{quizError}</p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-8 pt-5 border-t border-[#E3DFD6] flex flex-wrap items-center justify-between gap-4">
                     <p className="text-xs text-[#6C7771]">
-                      Completing every module automatically issues your certificate to your Development Passport.
+                      Complete every module to automatically generate your verifiable certificate.
                     </p>
                     <button
                       type="button"
-                      onClick={() => toggleLessonComplete(selectedCourse.id, activeLesson.id)}
+                      onClick={() => {
+                        const alreadyDone = currentUser.completedLessonIds.includes(activeLesson.id);
+                        if (!alreadyDone && activeLesson.checkQuestion) {
+                          const chosen = quizAnswers[activeLesson.id];
+                          if (chosen !== activeLesson.checkQuestion.correctIndex) {
+                            setQuizError('Please select the correct answer to the Lesson Check before completing this module.');
+                            return;
+                          }
+                        }
+                        setQuizError(null);
+                        toggleLessonComplete(selectedCourse.id, activeLesson.id);
+                      }}
                       className={`px-5 py-2.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         currentUser.completedLessonIds.includes(activeLesson.id)
                           ? 'bg-[#E9EFEA] text-[#143227] hover:bg-[#dce6de]'
@@ -232,13 +305,63 @@ export const CoursesView: React.FC = () => {
                     >
                       {currentUser.completedLessonIds.includes(activeLesson.id)
                         ? 'Completed — Mark Incomplete'
-                        : 'Mark Module Complete'}
+                        : 'Complete Module'}
                     </button>
                   </div>
                 </>
               ) : (
                 <p className="text-sm text-[#525E58]">Select a module to begin.</p>
               )}
+            </div>
+          </div>
+        )}
+
+        {showCertModal && earnedCert && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowCertModal(false);
+            }}
+          >
+            <div className="w-full max-w-2xl bg-[#FAF9F6] border-2 border-[#143227] rounded-lg p-8 sm:p-10 text-center space-y-5 relative shadow-2xl">
+              <button
+                type="button"
+                onClick={() => setShowCertModal(false)}
+                aria-label="Close certificate"
+                className="absolute top-4 right-4 p-2 text-[#525E58] hover:text-[#18221E] print:hidden"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <p className="font-mono text-xs tracking-wider text-[#8E6126] uppercase">
+                ETON Ecosystem · Official Completion Record
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#143227]">
+                {earnedCert.courseTitle}
+              </h2>
+              <p className="text-sm text-[#525E58]">This certifies that</p>
+              <p className="font-display text-2xl font-medium text-[#18221E]">
+                {currentUser.name}
+              </p>
+              <p className="text-sm text-[#525E58] max-w-md mx-auto leading-relaxed">
+                has completed all required learning modules and verification checks under{' '}
+                <span className="font-medium text-[#18221E]">{getEntityName(earnedCert.entityId)}</span>.
+              </p>
+              <div className="pt-5 border-t border-[#E3DFD6] flex flex-wrap items-center justify-between gap-4 text-xs text-[#6C7771] font-mono tabular-nums">
+                <span>Issued: {earnedCert.issuedAt}</span>
+                <span>Credential ID: {earnedCert.credentialCode}</span>
+              </div>
+              <div className="pt-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Print or Save PDF</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

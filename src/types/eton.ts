@@ -56,6 +56,12 @@ export interface CourseLesson {
   duration: string;
   summary: string;
   content: string;
+  videoUrl?: string;
+  checkQuestion?: {
+    prompt: string;
+    options: string[];
+    correctIndex: number;
+  };
 }
 
 export interface Course {

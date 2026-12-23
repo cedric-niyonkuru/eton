@@ -16,12 +16,19 @@ export const CmsEditorView: React.FC = () => {
     deleteTeamMember,
     saveCourse,
     deleteCourse,
+    addCourseLesson,
+    deleteCourseLesson,
     saveNewsEvent,
     deleteNewsEvent,
   } = useEton();
 
   const [tab, setTab] = useState<'general' | 'entities' | 'team' | 'courses' | 'updates'>('general');
   const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [managingCourseId, setManagingCourseId] = useState<string | null>(null);
+  const [lesTitle, setLesTitle] = useState('');
+  const [lesDuration, setLesDuration] = useState('15 min');
+  const [lesVideoUrl, setLesVideoUrl] = useState('');
+  const [lesSummary, setLesSummary] = useState('');
 
   // General form state
   const [heroTitle, setHeroTitle] = useState(db.siteContent.heroTitle);
@@ -503,26 +510,112 @@ export const CmsEditorView: React.FC = () => {
           </form>
 
           <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
-            {db.courses.map((c) => (
-              <div key={c.id} className="p-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-[#143227]">{c.title}</p>
-                  <p className="text-xs text-[#6C7771]">{c.category} · {c.level} · {c.duration} · {c.lessons.length} modules</p>
+            {db.courses.map((c) => {
+              const isManaging = managingCourseId === c.id;
+              return (
+                <div key={c.id} className="p-5 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p className="font-medium text-[#143227]">{c.title}</p>
+                      <p className="text-xs text-[#6C7771]">{c.category} · {c.level} · {c.duration} · {c.lessons.length} modules</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setManagingCourseId(isManaging ? null : c.id)}
+                        className="px-3 py-1.5 bg-[#FAF9F6] border border-[#CDC7BA] rounded text-xs font-medium text-[#143227]"
+                      >
+                        {isManaging ? 'Hide Lessons' : 'YouTube & Lessons'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveCourse({ ...c, publiclyListed: !c.publiclyListed })}
+                        className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                      >
+                        {c.publiclyListed ? 'Listed Publicly' : 'Internal Only'}
+                      </button>
+                      <button type="button" onClick={() => deleteCourse(c.id)} aria-label={`Delete ${c.title}`} className="p-2 text-[#6C7771] hover:text-red-700">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isManaging && (
+                    <div className="pt-4 border-t border-[#E3DFD6] space-y-4">
+                      <div className="divide-y divide-[#E3DFD6] border border-[#E3DFD6] rounded-md bg-[#FAF9F6]">
+                        {c.lessons.map((les) => (
+                          <div key={les.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div className="min-w-0">
+                              <p className="font-medium text-[#18221E] truncate">
+                                {les.title} <span className="font-normal text-[#6C7771]">({les.format} · {les.duration})</span>
+                              </p>
+                              {les.videoUrl && <p className="font-mono text-[11px] text-[#8E6126] truncate">{les.videoUrl}</p>}
+                            </div>
+                            <button type="button" onClick={() => deleteCourseLesson(c.id, les.id)} className="text-[#6C7771] hover:text-red-700 shrink-0" aria-label={`Remove ${les.title}`}>
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input
+                          type="text"
+                          value={lesTitle}
+                          onChange={(e) => setLesTitle(e.target.value)}
+                          placeholder="Lesson title"
+                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={lesVideoUrl}
+                          onChange={(e) => setLesVideoUrl(e.target.value)}
+                          placeholder="YouTube URL (public or unlisted)"
+                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs font-mono"
+                        />
+                        <input
+                          type="text"
+                          value={lesDuration}
+                          onChange={(e) => setLesDuration(e.target.value)}
+                          placeholder="Duration (e.g. 14 min)"
+                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                        />
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          value={lesSummary}
+                          onChange={(e) => setLesSummary(e.target.value)}
+                          placeholder="Short lesson summary / reflection prompt"
+                          className="flex-1 h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!lesTitle.trim()) return;
+                            addCourseLesson(c.id, {
+                              title: lesTitle.trim(),
+                              format: lesVideoUrl.trim() ? 'Video' : 'Reading',
+                              duration: lesDuration.trim() || '15 min',
+                              summary: lesSummary.trim() || 'Watch the lesson and record your key takeaway.',
+                              content: lesSummary.trim() || 'Review this module carefully before marking it complete.',
+                              videoUrl: lesVideoUrl.trim() || undefined,
+                            });
+                            setLesTitle('');
+                            setLesVideoUrl('');
+                            setLesSummary('');
+                            flash('Lesson added to course.');
+                          }}
+                          className="h-9 px-4 bg-[#143227] text-white text-xs font-medium rounded-md whitespace-nowrap"
+                        >
+                          Add Lesson
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => saveCourse({ ...c, publiclyListed: !c.publiclyListed })}
-                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
-                  >
-                    {c.publiclyListed ? 'Listed Publicly' : 'Internal Only'}
-                  </button>
-                  <button type="button" onClick={() => deleteCourse(c.id)} aria-label={`Delete ${c.title}`} className="p-2 text-[#6C7771] hover:text-red-700">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

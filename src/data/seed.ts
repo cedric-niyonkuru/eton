@@ -14,7 +14,7 @@ export const INITIAL_SEED: EtonDatabase = {
     heroSubtitle:
       'One individual, one lifelong identity across independent ETON institutions. Learn practical skills, collaborate with mentors, and track real transformation — even as your role evolves from student to leader.',
     heroPrimaryCta: 'Explore Courses',
-    heroSecondaryCta: 'Request Access',
+    heroSecondaryCta: 'Create Account',
     heroImageUrl: IMG_HERO,
     aboutHeading: 'An ecosystem structured for measurable transformation.',
     aboutIntro:
@@ -105,50 +105,8 @@ export const INITIAL_SEED: EtonDatabase = {
       visiblePublicly: true,
     },
   ],
-  team: [
-    {
-      id: 'tm-founder',
-      name: 'Emmanuel Rwemera',
-      role: 'Founder & Chief Executive Officer',
-      entityId: 'eton-org',
-      bio: 'Architects the ETON Ecosystem vision, unifying independent institutions around lifelong human development, accountable governance, and sustainable enterprise.',
-      imageUrl: IMG_FOUNDER,
-      initials: 'ER',
-      email: 'founder@eton.rw',
-      visiblePublicly: true,
-    },
-    {
-      id: 'tm-director',
-      name: 'Aline Mukamana',
-      role: 'Director of Learning & Mentorship',
-      entityId: 'eton-academy',
-      bio: 'Leads curriculum architecture, competency assessment standards, and the nationwide network of staff mentors and field verifiers.',
-      imageUrl: IMG_DIRECTOR,
-      initials: 'AM',
-      email: 'aline@eton.rw',
-      visiblePublicly: true,
-    },
-    {
-      id: 'tm-ops',
-      name: 'Jean-Paul Habimana',
-      role: 'Field Operations Coordinator',
-      entityId: 'eton-enterprise',
-      bio: 'Graduated from ETON Academy Cohort 02 before stepping into field operations — coordinating supply chains and cooperative verification across Northern Province.',
-      initials: 'JP',
-      email: 'jeanpaul@eton.rw',
-      visiblePublicly: true,
-    },
-    {
-      id: 'tm-ventures',
-      name: 'Nadine Ingabire',
-      role: 'Head of Ventures & Partnerships',
-      entityId: 'eton-ventures',
-      bio: 'Connects ecosystem builders with development partners, pilot funding, and practical business advisory across East Africa.',
-      initials: 'NI',
-      email: 'nadine@eton.rw',
-      visiblePublicly: true,
-    },
-  ],
+  // Team profiles are intentionally empty until published by the Founder & CEO via the CMS.
+  team: [],
   courses: [
     {
       id: 'crs-enterprise-foundations',
@@ -176,8 +134,18 @@ export const INITIAL_SEED: EtonDatabase = {
           format: 'Video',
           duration: '18 min',
           summary: 'Understanding how mission discipline and sustainable revenue reinforce each other.',
+          videoUrl: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
           content:
             'In this opening lecture, we examine real East African social enterprises that avoided donor dependency by pricing honest value for local markets. Key reflection: identify one recurrent expense your community already pays that can be served more fairly.',
+          checkQuestion: {
+            prompt: 'Which principle keeps a social enterprise sustainable long term?',
+            options: [
+              'Relying permanently on short-term grants',
+              'Pricing honest value so revenue covers costs and reinvestment',
+              'Prioritizing follower counts over community impact',
+            ],
+            correctIndex: 1,
+          },
         },
         {
           id: 'les-ent-2',
@@ -234,8 +202,18 @@ export const INITIAL_SEED: EtonDatabase = {
           format: 'Video',
           duration: '22 min',
           summary: 'Visual walkthrough of organic mulching, drainage contours, and seasonal crop rotation.',
+          videoUrl: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
           content:
             'Highland rainfall patterns reward proactive contour planning. Review the three-season rotation matrix used across Musanze demonstration plots to stabilize nitrogen and reduce erosion.',
+          checkQuestion: {
+            prompt: 'What is the main benefit of contour drainage on highland terraces?',
+            options: [
+              'Slows runoff and reduces soil erosion during heavy rain',
+              'Eliminates the need for crop rotation',
+              'Replaces morning greenhouse ventilation',
+            ],
+            correctIndex: 0,
+          },
         },
         {
           id: 'les-agr-2',
@@ -283,6 +261,7 @@ export const INITIAL_SEED: EtonDatabase = {
           format: 'Video',
           duration: '16 min',
           summary: 'Why enduring institutions rely on clarity of duty rather than title alone.',
+          videoUrl: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
           content:
             'True leadership grows other leaders. Compare transactional management with stewardship cultures where errors are surfaced early so teams can correct course honestly.',
         },
