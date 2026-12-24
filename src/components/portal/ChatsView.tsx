@@ -9,7 +9,7 @@ export const ChatsView: React.FC = () => {
   const [showNewChannel, setShowNewChannel] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
-  const [newEntity, setNewEntity] = useState(currentUser?.entityIds[0] || 'eton-academy');
+  const [newEntity, setNewEntity] = useState(currentUser?.entityIds[0] || 'eton-org');
   const endRef = useRef<HTMLDivElement>(null);
 
   if (!currentUser) return null;
@@ -58,8 +58,8 @@ export const ChatsView: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-medium text-[#143227]">Chats &amp; Cohorts</h1>
-          <p className="mt-1 text-sm text-[#525E58]">
+          <h1 className="font-display text-3xl font-medium text-[#0B2545]">Chats &amp; Cohorts</h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Channels are strictly isolated by entity permission and course enrollment.
           </p>
         </div>
@@ -67,7 +67,7 @@ export const ChatsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowNewChannel((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] hover:bg-[#0E251D] text-white text-xs font-medium rounded-md whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B2545] hover:bg-[#081A32] text-white text-xs font-medium rounded-md whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>New Channel</span>
@@ -76,44 +76,44 @@ export const ChatsView: React.FC = () => {
       </div>
 
       {showNewChannel && (
-        <form onSubmit={handleCreateChannel} className="bg-white border border-[#E3DFD6] rounded-lg p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <form onSubmit={handleCreateChannel} className="bg-white border border-[#DDE3EC] rounded-lg p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input
             type="text"
             required
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Channel name"
-            className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm"
+            className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm"
           />
           <input
             type="text"
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
             placeholder="Short purpose"
-            className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm"
+            className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm"
           />
           <select
             value={newEntity}
             onChange={(e) => setNewEntity(e.target.value)}
-            className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm"
+            className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm"
           >
             {db.entities.map((e) => (
               <option key={e.id} value={e.id}>{e.name}</option>
             ))}
           </select>
-          <button type="submit" className="h-10 px-4 bg-[#143227] text-white text-xs font-medium rounded-md">
+          <button type="submit" className="h-10 px-4 bg-[#0B2545] text-white text-xs font-medium rounded-md">
             Create Channel
           </button>
         </form>
       )}
 
-      <div className="bg-white border border-[#E3DFD6] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+      <div className="bg-white border border-[#DDE3EC] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
         {/* Channel list */}
-        <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E3DFD6] flex flex-col">
-          <div className="px-4 py-3 border-b border-[#E3DFD6] text-xs font-medium text-[#6C7771]">
+        <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#DDE3EC] flex flex-col">
+          <div className="px-4 py-3 border-b border-[#DDE3EC] text-xs font-medium text-[#5B6B82]">
             Authorized Channels ({authorizedChannels.length})
           </div>
-          <div className="divide-y divide-[#E3DFD6] overflow-y-auto">
+          <div className="divide-y divide-[#DDE3EC] overflow-y-auto">
             {authorizedChannels.map((ch) => {
               const isSelected = activeChannel?.id === ch.id;
               return (
@@ -122,11 +122,11 @@ export const ChatsView: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedChannelId(ch.id)}
                   className={`w-full px-4 py-3.5 text-left transition-colors ${
-                    isSelected ? 'bg-[#F2F0EA]' : 'hover:bg-[#FAF9F6]'
+                    isSelected ? 'bg-[#EDF1F7]' : 'hover:bg-[#F6F8FB]'
                   }`}
                 >
-                  <p className="text-sm font-medium text-[#143227] truncate">{ch.name}</p>
-                  <p className="mt-0.5 text-xs text-[#6C7771]">
+                  <p className="text-sm font-medium text-[#0B2545] truncate">{ch.name}</p>
+                  <p className="mt-0.5 text-xs text-[#5B6B82]">
                     {ch.kind} · {ch.entityId === 'all' ? 'Staff & Leadership' : getEntityName(ch.entityId)} · {ch.messages.length} msgs
                   </p>
                 </button>
@@ -139,25 +139,25 @@ export const ChatsView: React.FC = () => {
         <section className="lg:col-span-8 flex flex-col min-h-[420px]">
           {activeChannel ? (
             <>
-              <div className="px-5 py-4 border-b border-[#E3DFD6]">
-                <h2 className="font-display text-xl font-medium text-[#143227]">{activeChannel.name}</h2>
-                <p className="text-xs text-[#6C7771]">{activeChannel.description}</p>
+              <div className="px-5 py-4 border-b border-[#DDE3EC]">
+                <h2 className="font-display text-xl font-medium text-[#0B2545]">{activeChannel.name}</h2>
+                <p className="text-xs text-[#5B6B82]">{activeChannel.description}</p>
               </div>
 
-              <div className="flex-1 p-5 space-y-4 overflow-y-auto max-h-[420px] bg-[#FAF9F6]">
+              <div className="flex-1 p-5 space-y-4 overflow-y-auto max-h-[420px] bg-[#F6F8FB]">
                 {activeChannel.messages.map((msg) => {
                   const mine = msg.senderId === currentUser.id;
                   return (
                     <div key={msg.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                      <p className="text-xs text-[#6C7771] mb-1">
-                        <span className="font-medium text-[#18221E]">{msg.senderName}</span> · {msg.senderRole} ·{' '}
+                      <p className="text-xs text-[#5B6B82] mb-1">
+                        <span className="font-medium text-[#132033]">{msg.senderName}</span> · {msg.senderRole} ·{' '}
                         <span className="font-mono tabular-nums">{msg.sentAt}</span>
                       </p>
                       <div
                         className={`max-w-[82%] px-4 py-2.5 rounded-lg text-sm leading-relaxed border ${
                           mine
-                            ? 'bg-[#143227] text-white border-[#143227]'
-                            : 'bg-white text-[#18221E] border-[#E3DFD6]'
+                            ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                            : 'bg-white text-[#132033] border-[#DDE3EC]'
                         }`}
                       >
                         {msg.text}
@@ -168,17 +168,17 @@ export const ChatsView: React.FC = () => {
                 <div ref={endRef} />
               </div>
 
-              <form onSubmit={handleSend} className="p-4 border-t border-[#E3DFD6] bg-white flex gap-2">
+              <form onSubmit={handleSend} className="p-4 border-t border-[#DDE3EC] bg-white flex gap-2">
                 <input
                   type="text"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={`Message ${activeChannel.name}...`}
-                  className="flex-1 h-11 px-3.5 border border-[#CDC7BA] rounded-md text-sm focus:outline-none focus:border-[#143227]"
+                  className="flex-1 h-11 px-3.5 border border-[#C3CDDC] rounded-md text-sm focus:outline-none focus:border-[#0B2545]"
                 />
                 <button
                   type="submit"
-                  className="h-11 px-5 inline-flex items-center gap-2 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0"
+                  className="h-11 px-5 inline-flex items-center gap-2 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Send</span>
                   <Send className="w-4 h-4" />
@@ -186,7 +186,7 @@ export const ChatsView: React.FC = () => {
               </form>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center p-8 text-sm text-[#525E58]">
+            <div className="flex-1 flex items-center justify-center p-8 text-sm text-[#475569]">
               No chat channels match this entity filter.
             </div>
           )}

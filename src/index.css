@@ -5,19 +5,28 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #FAF9F6;
+  /* ETON Africa Official Brand System: Navy-Blue, Gold & Green */
+  --color-canvas: #F6F8FB;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F2F0EA;
-  --color-line: #E3DFD6;
-  --color-line-strong: #CDC7BA;
-  --color-ink: #18221E;
-  --color-ink-muted: #525E58;
-  --color-ink-soft: #6C7771;
-  --color-forest: #143227;
-  --color-forest-hover: #0E251D;
-  --color-forest-tint: #E9EFEA;
-  --color-bronze: #8E6126;
-  --color-bronze-tint: #F5EFE4;
+  --color-surface-muted: #EDF1F7;
+  --color-line: #DDE3EC;
+  --color-line-strong: #C3CDDC;
+  --color-ink: #132033;
+  --color-ink-muted: #475569;
+  --color-ink-soft: #5B6B82;
+
+  --color-navy: #0B2545;
+  --color-navy-hover: #081A32;
+  --color-navy-tint: #EDF2F8;
+
+  --color-green: #166534;
+  --color-green-hover: #14532D;
+  --color-green-tint: #ECFDF3;
+
+  --color-gold: #9A6F14;
+  --color-gold-bright: #C9972C;
+  --color-gold-tint: #FCF6E8;
+  --color-gold-line: #E8D6A8;
 }
 
 @layer base {

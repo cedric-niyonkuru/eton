@@ -22,7 +22,7 @@ export const CmsEditorView: React.FC = () => {
     deleteNewsEvent,
   } = useEton();
 
-  const [tab, setTab] = useState<'general' | 'entities' | 'team' | 'courses' | 'updates'>('general');
+  const [tab, setTab] = useState<'general' | 'entities' | 'team' | 'courses' | 'updates' | 'messages'>('general');
   const [savedToast, setSavedToast] = useState<string | null>(null);
   const [managingCourseId, setManagingCourseId] = useState<string | null>(null);
   const [lesTitle, setLesTitle] = useState('');
@@ -60,7 +60,7 @@ export const CmsEditorView: React.FC = () => {
 
   // New course state
   const [cTitle, setCTitle] = useState('');
-  const [cEntity, setCEntity] = useState(db.entities[0]?.id || 'eton-academy');
+  const [cEntity, setCEntity] = useState(db.entities[0]?.id || 'eton-org');
   const [cCategory, setCCategory] = useState('Leadership');
   const [cDuration, setCDuration] = useState('4 Weeks');
   const [cInstructor, setCInstructor] = useState('');
@@ -69,14 +69,15 @@ export const CmsEditorView: React.FC = () => {
 
   // New news/event state
   const [nTitle, setNTitle] = useState('');
-  const [nKind, setNKind] = useState<NewsEventItem['kind']>('News');
-  const [nDate, setNDate] = useState('2027-02-15');
-  const [nLocation, setNLocation] = useState('Kigali Campus');
+  const [nKind, setNKind] = useState<NewsEventItem['kind']>('Project');
+  const [nDate, setNDate] = useState(new Date().toISOString().slice(0, 10));
+  const [nLocation, setNLocation] = useState('Karengera Sector, Nyamasheke District, Rwanda');
   const [nSummary, setNSummary] = useState('');
+  const [nMediaUrl, setNMediaUrl] = useState('');
 
   if (!hasPermission('cms_edit')) {
     return (
-      <div className="bg-white border border-[#E3DFD6] rounded-lg p-8 text-sm text-[#525E58]">
+      <div className="bg-white border border-[#DDE3EC] rounded-lg p-8 text-sm text-[#475569]">
         Website CMS editing requires the Website CMS Editor permission from the Founder &amp; CEO.
       </div>
     );
@@ -130,11 +131,13 @@ export const CmsEditorView: React.FC = () => {
       name: entName.trim(),
       shortName: entShort.trim() || entName.trim().slice(0, 14),
       legalType: entType.trim() || 'Affiliated Entity',
-      tagline: entTagline.trim() || 'Independent ETON ecosystem member.',
+      tagline: entTagline.trim() || 'Independent ETON institution.',
       description: entDesc.trim() || 'Managed under unified digital identity with independent operations.',
+      whyItExists: entDesc.trim() || 'Managed under unified digital identity with independent operations.',
+      contribution: entTagline.trim() || 'Contributing to the shared ETON Africa vision.',
       focusAreas: ['Capacity Building'],
-      location: 'Kigali, Rwanda',
-      established: '2026',
+      location: 'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
+      established: '',
       visiblePublicly: true,
     };
     saveEntity(entity);
@@ -160,7 +163,7 @@ export const CmsEditorView: React.FC = () => {
       bio: tmBio.trim() || 'Serving across the ETON Ecosystem.',
       imageUrl: tmImageUrl.trim() || undefined,
       initials,
-      email: `${tmName.trim().toLowerCase().replace(/\s+/g, '.')}@eton.rw`,
+      email: `${tmName.trim().toLowerCase().replace(/\s+/g, '.')}@etonafrica.org`,
       visiblePublicly: true,
     };
     saveTeamMember(member);
@@ -210,29 +213,30 @@ export const CmsEditorView: React.FC = () => {
       kind: nKind,
       entityId: db.entities[0]?.id || 'eton-org',
       date: nDate,
-      location: nLocation.trim() || 'Kigali',
+      location: nLocation.trim() || 'Karengera Sector, Nyamasheke District, Rwanda',
       summary: nSummary.trim(),
+      mediaUrl: nMediaUrl.trim() || undefined,
       published: true,
     };
     saveNewsEvent(item);
-    setNTitle(''); setNSummary('');
-    flash('Update added to institutional calendar.');
+    setNTitle(''); setNSummary(''); setNMediaUrl('');
+    flash('Update published to Latest News & Ongoing Projects.');
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs text-[#8E6126]">Live Content Management</p>
-          <h1 className="font-display text-3xl font-medium text-[#143227]">Website CMS</h1>
-          <p className="mt-1 text-sm text-[#525E58]">
+          <p className="font-mono text-xs text-[#9A6F14]">Live Content Management</p>
+          <h1 className="font-display text-3xl font-medium text-[#0B2545]">Website CMS</h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Changes saved here immediately update the public landing page, entities, team directory, and public course catalog.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setViewMode('public')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#CDC7BA] bg-white hover:bg-[#F2F0EA] text-xs font-medium text-[#143227] rounded-md self-start whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#C3CDDC] bg-white hover:bg-[#EDF1F7] text-xs font-medium text-[#0B2545] rounded-md self-start whitespace-nowrap shrink-0"
         >
           <span>Preview Public Site</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -240,26 +244,27 @@ export const CmsEditorView: React.FC = () => {
       </div>
 
       {savedToast && (
-        <div className="flex items-center gap-2 p-3 rounded-md bg-[#E9EFEA] border border-[#C6D5CA] text-sm text-[#143227]">
+        <div className="flex items-center gap-2 p-3 rounded-md bg-[#ECFDF3] border border-[#BBF7D0] text-sm text-[#0B2545]">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{savedToast}</span>
         </div>
       )}
 
       {uploadNotice && (
-        <div className="p-3 rounded-md bg-[#F5EFE4] border border-[#E3D5BD] text-sm text-[#543A16]">
+        <div className="p-3 rounded-md bg-[#FCF6E8] border border-[#E8D6A8] text-sm text-[#132033]">
           {uploadNotice}
         </div>
       )}
 
-      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EFECE5] rounded-md">
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EDF1F7] rounded-md">
         {(
           [
             ['general', 'Hero & About'],
-            ['entities', `Companies (${db.entities.length})`],
+            ['entities', `Institutions (${db.entities.length})`],
             ['team', `Team (${db.team.length})`],
             ['courses', `Courses (${db.courses.length})`],
-            ['updates', `Updates (${db.newsEvents.length})`],
+            ['updates', `News & Projects (${db.newsEvents.length})`],
+            ['messages', `Messages (${db.contactMessages.length})`],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -267,7 +272,7 @@ export const CmsEditorView: React.FC = () => {
             type="button"
             onClick={() => setTab(id)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-              tab === id ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+              tab === id ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
             }`}
           >
             {label}
@@ -276,27 +281,27 @@ export const CmsEditorView: React.FC = () => {
       </div>
 
       {tab === 'general' && (
-        <form onSubmit={handleSaveGeneral} className="bg-white border border-[#E3DFD6] rounded-lg p-6 space-y-4">
+        <form onSubmit={handleSaveGeneral} className="bg-white border border-[#DDE3EC] rounded-lg p-6 space-y-4">
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Headline</label>
-              <input type="text" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Hero Headline</label>
+              <input type="text" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Subtitle</label>
-              <textarea rows={2} value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Hero Subtitle</label>
+              <textarea rows={2} value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Hero Image URL (Cloudflare R2)</label>
+              <label className="block text-xs font-medium text-[#475569] mb-1">Hero Image URL (Cloudflare R2)</label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={heroImageUrl}
                   onChange={(e) => setHeroImageUrl(e.target.value)}
                   placeholder="https://media.yourdomain.com/eton/hero/..."
-                  className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+                  className="flex-1 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono"
                 />
-                <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+                <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploadingSlot === 'hero' ? 'Uploading…' : 'Upload to R2'}</span>
                   <input
@@ -313,39 +318,39 @@ export const CmsEditorView: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Who We Are Heading</label>
-              <input type="text" value={aboutHeading} onChange={(e) => setAboutHeading(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Who We Are Heading</label>
+              <input type="text" value={aboutHeading} onChange={(e) => setAboutHeading(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Who We Are Intro</label>
-              <textarea rows={2} value={aboutIntro} onChange={(e) => setAboutIntro(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Who We Are Intro</label>
+              <textarea rows={2} value={aboutIntro} onChange={(e) => setAboutIntro(e.target.value)} className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#525E58] mb-1">Mission</label>
-                <textarea rows={2} value={aboutMission} onChange={(e) => setAboutMission(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+                <label className="block text-xs font-medium text-[#475569] mb-1">Mission</label>
+                <textarea rows={2} value={aboutMission} onChange={(e) => setAboutMission(e.target.value)} className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#525E58] mb-1">Vision</label>
-                <textarea rows={2} value={aboutVision} onChange={(e) => setAboutVision(e.target.value)} className="w-full p-3 border border-[#CDC7BA] rounded-md text-sm" />
+                <label className="block text-xs font-medium text-[#475569] mb-1">Vision</label>
+                <textarea rows={2} value={aboutVision} onChange={(e) => setAboutVision(e.target.value)} className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#E3DFD6]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#DDE3EC]">
               <div>
-                <label className="block text-xs font-medium text-[#525E58] mb-1">Contact Email</label>
-                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+                <label className="block text-xs font-medium text-[#475569] mb-1">Contact Email</label>
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#525E58] mb-1">Contact Phone</label>
-                <input type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+                <label className="block text-xs font-medium text-[#475569] mb-1">Contact Phone</label>
+                <input type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#525E58] mb-1">Location</label>
-                <input type="text" value={contactLocation} onChange={(e) => setContactLocation(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+                <label className="block text-xs font-medium text-[#475569] mb-1">Location</label>
+                <input type="text" value={contactLocation} onChange={(e) => setContactLocation(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
             </div>
           </div>
-          <button type="submit" className="px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md">
+          <button type="submit" className="px-5 py-2.5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md">
             Save Public Website Copy
           </button>
         </form>
@@ -353,33 +358,33 @@ export const CmsEditorView: React.FC = () => {
 
       {tab === 'entities' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddEntity} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
-            <h2 className="font-display text-lg font-medium text-[#143227]">Add Affiliated Company / Entity</h2>
+          <form onSubmit={handleAddEntity} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#0B2545]">Add Affiliated Company / Entity</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" required value={entName} onChange={(e) => setEntName(e.target.value)} placeholder="Legal entity name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <input type="text" value={entShort} onChange={(e) => setEntShort(e.target.value)} placeholder="Short tab label" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <input type="text" value={entType} onChange={(e) => setEntType(e.target.value)} placeholder="Legal type" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" required value={entName} onChange={(e) => setEntName(e.target.value)} placeholder="Legal entity name" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <input type="text" value={entShort} onChange={(e) => setEntShort(e.target.value)} placeholder="Short tab label" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <input type="text" value={entType} onChange={(e) => setEntType(e.target.value)} placeholder="Legal type" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
-            <input type="text" value={entTagline} onChange={(e) => setEntTagline(e.target.value)} placeholder="Short tagline" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-            <input type="text" value={entDesc} onChange={(e) => setEntDesc(e.target.value)} placeholder="Brief institutional description" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+            <input type="text" value={entTagline} onChange={(e) => setEntTagline(e.target.value)} placeholder="Short tagline" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+            <input type="text" value={entDesc} onChange={(e) => setEntDesc(e.target.value)} placeholder="Brief institutional description" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B2545] text-white text-xs font-medium rounded-md">
               <Plus className="w-4 h-4" /> Add Entity
             </button>
           </form>
 
-          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+          <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
             {db.entities.map((ent) => (
               <div key={ent.id} className="p-5 flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-medium text-[#143227]">{ent.name}</p>
-                  <p className="text-xs text-[#6C7771]">{ent.legalType} · {ent.location} · Est. {ent.established}</p>
-                  <p className="text-sm text-[#525E58] mt-1">{ent.tagline}</p>
+                  <p className="font-medium text-[#0B2545]">{ent.name}</p>
+                  <p className="text-xs text-[#5B6B82]">{ent.legalType} · {ent.location} · Est. {ent.established}</p>
+                  <p className="text-sm text-[#475569] mt-1">{ent.tagline}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => saveEntity({ ...ent, visiblePublicly: !ent.visiblePublicly })}
-                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                    className="px-3 py-1.5 border border-[#C3CDDC] rounded text-xs font-medium"
                   >
                     {ent.visiblePublicly ? 'Visible' : 'Hidden'}
                   </button>
@@ -388,7 +393,7 @@ export const CmsEditorView: React.FC = () => {
                       type="button"
                       onClick={() => deleteEntity(ent.id)}
                       aria-label={`Remove ${ent.name}`}
-                      className="p-2 text-[#6C7771] hover:text-red-700"
+                      className="p-2 text-[#5B6B82] hover:text-red-700"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -402,25 +407,25 @@ export const CmsEditorView: React.FC = () => {
 
       {tab === 'team' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddTeam} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
-            <h2 className="font-display text-lg font-medium text-[#143227]">Add Team Member</h2>
+          <form onSubmit={handleAddTeam} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#0B2545]">Add Team Member</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" required value={tmName} onChange={(e) => setTmName(e.target.value)} placeholder="Full name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <input type="text" required value={tmRole} onChange={(e) => setTmRole(e.target.value)} placeholder="Role / Title" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <select value={tmEntity} onChange={(e) => setTmEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+              <input type="text" required value={tmName} onChange={(e) => setTmName(e.target.value)} placeholder="Full name" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <input type="text" required value={tmRole} onChange={(e) => setTmRole(e.target.value)} placeholder="Role / Title" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <select value={tmEntity} onChange={(e) => setTmEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
                 {db.entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </select>
             </div>
-            <input type="text" value={tmBio} onChange={(e) => setTmBio(e.target.value)} placeholder="Short leadership biography" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <input type="text" value={tmBio} onChange={(e) => setTmBio(e.target.value)} placeholder="Short leadership biography" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={tmImageUrl}
                 onChange={(e) => setTmImageUrl(e.target.value)}
                 placeholder="Portrait URL (optional — Cloudflare R2)"
-                className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+                className="flex-1 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono"
               />
-              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingSlot === 'team' ? 'Uploading…' : 'Upload to R2'}</span>
                 <input
@@ -435,27 +440,27 @@ export const CmsEditorView: React.FC = () => {
                 />
               </label>
             </div>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B2545] text-white text-xs font-medium rounded-md">
               <Plus className="w-4 h-4" /> Add Member
             </button>
           </form>
 
-          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+          <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
             {db.team.map((m) => (
               <div key={m.id} className="p-5 flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-medium text-[#143227]">{m.name} — <span className="font-normal text-[#525E58]">{m.role}</span></p>
-                  <p className="text-sm text-[#525E58] mt-1">{m.bio}</p>
+                  <p className="font-medium text-[#0B2545]">{m.name} — <span className="font-normal text-[#475569]">{m.role}</span></p>
+                  <p className="text-sm text-[#475569] mt-1">{m.bio}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => saveTeamMember({ ...m, visiblePublicly: !m.visiblePublicly })}
-                    className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                    className="px-3 py-1.5 border border-[#C3CDDC] rounded text-xs font-medium"
                   >
                     {m.visiblePublicly ? 'Visible' : 'Hidden'}
                   </button>
-                  <button type="button" onClick={() => deleteTeamMember(m.id)} aria-label={`Remove ${m.name}`} className="p-2 text-[#6C7771] hover:text-red-700">
+                  <button type="button" onClick={() => deleteTeamMember(m.id)} aria-label={`Remove ${m.name}`} className="p-2 text-[#5B6B82] hover:text-red-700">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -467,29 +472,29 @@ export const CmsEditorView: React.FC = () => {
 
       {tab === 'courses' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddCourse} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
-            <h2 className="font-display text-lg font-medium text-[#143227]">Publish New Course</h2>
+          <form onSubmit={handleAddCourse} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#0B2545]">Publish New Course</h2>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input type="text" required value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Course title" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <select value={cEntity} onChange={(e) => setCEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+              <input type="text" required value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Course title" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <select value={cEntity} onChange={(e) => setCEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
                 {db.entities.map((e) => <option key={e.id} value={e.id}>{e.shortName}</option>)}
               </select>
-              <input type="text" value={cDuration} onChange={(e) => setCDuration(e.target.value)} placeholder="Duration" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={cDuration} onChange={(e) => setCDuration(e.target.value)} placeholder="Duration" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" value={cCategory} onChange={(e) => setCCategory(e.target.value)} placeholder="Category" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <input type="text" value={cInstructor} onChange={(e) => setCInstructor(e.target.value)} placeholder="Instructor name" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={cCategory} onChange={(e) => setCCategory(e.target.value)} placeholder="Category" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <input type="text" value={cInstructor} onChange={(e) => setCInstructor(e.target.value)} placeholder="Instructor name" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
-            <input type="text" value={cDesc} onChange={(e) => setCDesc(e.target.value)} placeholder="Course overview" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <input type="text" value={cDesc} onChange={(e) => setCDesc(e.target.value)} placeholder="Course overview" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={cImageUrl}
                 onChange={(e) => setCImageUrl(e.target.value)}
                 placeholder="Course cover URL (optional — Cloudflare R2)"
-                className="flex-1 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono"
+                className="flex-1 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono"
               />
-              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#CDC7BA] bg-[#FAF9F6] hover:bg-[#F2F0EA] rounded-md text-xs font-medium text-[#143227] cursor-pointer whitespace-nowrap shrink-0">
+              <label className="h-10 px-4 inline-flex items-center justify-center gap-1.5 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingSlot === 'courses' ? 'Uploading…' : 'Upload to R2'}</span>
                 <input
@@ -504,54 +509,54 @@ export const CmsEditorView: React.FC = () => {
                 />
               </label>
             </div>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B2545] text-white text-xs font-medium rounded-md">
               <Plus className="w-4 h-4" /> Publish Course
             </button>
           </form>
 
-          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+          <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
             {db.courses.map((c) => {
               const isManaging = managingCourseId === c.id;
               return (
                 <div key={c.id} className="p-5 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="font-medium text-[#143227]">{c.title}</p>
-                      <p className="text-xs text-[#6C7771]">{c.category} · {c.level} · {c.duration} · {c.lessons.length} modules</p>
+                      <p className="font-medium text-[#0B2545]">{c.title}</p>
+                      <p className="text-xs text-[#5B6B82]">{c.category} · {c.level} · {c.duration} · {c.lessons.length} modules</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setManagingCourseId(isManaging ? null : c.id)}
-                        className="px-3 py-1.5 bg-[#FAF9F6] border border-[#CDC7BA] rounded text-xs font-medium text-[#143227]"
+                        className="px-3 py-1.5 bg-[#F6F8FB] border border-[#C3CDDC] rounded text-xs font-medium text-[#0B2545]"
                       >
                         {isManaging ? 'Hide Lessons' : 'YouTube & Lessons'}
                       </button>
                       <button
                         type="button"
                         onClick={() => saveCourse({ ...c, publiclyListed: !c.publiclyListed })}
-                        className="px-3 py-1.5 border border-[#CDC7BA] rounded text-xs font-medium"
+                        className="px-3 py-1.5 border border-[#C3CDDC] rounded text-xs font-medium"
                       >
                         {c.publiclyListed ? 'Listed Publicly' : 'Internal Only'}
                       </button>
-                      <button type="button" onClick={() => deleteCourse(c.id)} aria-label={`Delete ${c.title}`} className="p-2 text-[#6C7771] hover:text-red-700">
+                      <button type="button" onClick={() => deleteCourse(c.id)} aria-label={`Delete ${c.title}`} className="p-2 text-[#5B6B82] hover:text-red-700">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
                   {isManaging && (
-                    <div className="pt-4 border-t border-[#E3DFD6] space-y-4">
-                      <div className="divide-y divide-[#E3DFD6] border border-[#E3DFD6] rounded-md bg-[#FAF9F6]">
+                    <div className="pt-4 border-t border-[#DDE3EC] space-y-4">
+                      <div className="divide-y divide-[#DDE3EC] border border-[#DDE3EC] rounded-md bg-[#F6F8FB]">
                         {c.lessons.map((les) => (
                           <div key={les.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
                             <div className="min-w-0">
-                              <p className="font-medium text-[#18221E] truncate">
-                                {les.title} <span className="font-normal text-[#6C7771]">({les.format} · {les.duration})</span>
+                              <p className="font-medium text-[#132033] truncate">
+                                {les.title} <span className="font-normal text-[#5B6B82]">({les.format} · {les.duration})</span>
                               </p>
-                              {les.videoUrl && <p className="font-mono text-[11px] text-[#8E6126] truncate">{les.videoUrl}</p>}
+                              {les.videoUrl && <p className="font-mono text-[11px] text-[#9A6F14] truncate">{les.videoUrl}</p>}
                             </div>
-                            <button type="button" onClick={() => deleteCourseLesson(c.id, les.id)} className="text-[#6C7771] hover:text-red-700 shrink-0" aria-label={`Remove ${les.title}`}>
+                            <button type="button" onClick={() => deleteCourseLesson(c.id, les.id)} className="text-[#5B6B82] hover:text-red-700 shrink-0" aria-label={`Remove ${les.title}`}>
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -564,21 +569,21 @@ export const CmsEditorView: React.FC = () => {
                           value={lesTitle}
                           onChange={(e) => setLesTitle(e.target.value)}
                           placeholder="Lesson title"
-                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                          className="h-9 px-3 border border-[#C3CDDC] rounded-md text-xs"
                         />
                         <input
                           type="text"
                           value={lesVideoUrl}
                           onChange={(e) => setLesVideoUrl(e.target.value)}
                           placeholder="YouTube URL (public or unlisted)"
-                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs font-mono"
+                          className="h-9 px-3 border border-[#C3CDDC] rounded-md text-xs font-mono"
                         />
                         <input
                           type="text"
                           value={lesDuration}
                           onChange={(e) => setLesDuration(e.target.value)}
                           placeholder="Duration (e.g. 14 min)"
-                          className="h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                          className="h-9 px-3 border border-[#C3CDDC] rounded-md text-xs"
                         />
                       </div>
                       <div className="flex flex-col sm:flex-row gap-2">
@@ -587,7 +592,7 @@ export const CmsEditorView: React.FC = () => {
                           value={lesSummary}
                           onChange={(e) => setLesSummary(e.target.value)}
                           placeholder="Short lesson summary / reflection prompt"
-                          className="flex-1 h-9 px-3 border border-[#CDC7BA] rounded-md text-xs"
+                          className="flex-1 h-9 px-3 border border-[#C3CDDC] rounded-md text-xs"
                         />
                         <button
                           type="button"
@@ -606,7 +611,7 @@ export const CmsEditorView: React.FC = () => {
                             setLesSummary('');
                             flash('Lesson added to course.');
                           }}
-                          className="h-9 px-4 bg-[#143227] text-white text-xs font-medium rounded-md whitespace-nowrap"
+                          className="h-9 px-4 bg-[#0B2545] text-white text-xs font-medium rounded-md whitespace-nowrap"
                         >
                           Add Lesson
                         </button>
@@ -622,40 +627,59 @@ export const CmsEditorView: React.FC = () => {
 
       {tab === 'updates' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddNews} className="bg-white border border-[#E3DFD6] rounded-lg p-5 space-y-3">
-            <h2 className="font-display text-lg font-medium text-[#143227]">Post News or Event</h2>
+          <form onSubmit={handleAddNews} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-3">
+            <h2 className="font-display text-lg font-medium text-[#0B2545]">Post News or Event</h2>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input type="text" required value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Headline" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <select value={nKind} onChange={(e) => setNKind(e.target.value as NewsEventItem['kind'])} className="h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+              <input type="text" required value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Headline" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <select value={nKind} onChange={(e) => setNKind(e.target.value as NewsEventItem['kind'])} className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
+                <option value="Project">Project</option>
                 <option value="News">News</option>
-                <option value="Event">Event</option>
+                <option value="Photo">Photo</option>
+                <option value="Video">Video</option>
                 <option value="Update">Update</option>
               </select>
-              <input type="date" value={nDate} onChange={(e) => setNDate(e.target.value)} className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="date" value={nDate} onChange={(e) => setNDate(e.target.value)} className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" value={nLocation} onChange={(e) => setNLocation(e.target.value)} placeholder="Location" className="h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
-              <input type="text" required value={nSummary} onChange={(e) => setNSummary(e.target.value)} placeholder="Short summary" className="sm:col-span-2 h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <input type="text" value={nLocation} onChange={(e) => setNLocation(e.target.value)} placeholder="Location" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <input type="text" required value={nSummary} onChange={(e) => setNSummary(e.target.value)} placeholder="Short summary" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] text-white text-xs font-medium rounded-md">
+            <input type="text" value={nMediaUrl} onChange={(e) => setNMediaUrl(e.target.value)} placeholder="Photo / media URL (optional — Cloudflare R2)" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono" />
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-medium rounded-md">
               <Plus className="w-4 h-4" /> Publish Update
             </button>
           </form>
 
-          <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
-            {db.newsEvents.map((item) => (
+          <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
+            {db.newsEvents.length === 0 ? (
+              <p className="p-6 text-sm text-[#5B6B82]">No news or project updates published yet.</p>
+            ) : db.newsEvents.map((item) => (
               <div key={item.id} className="p-5 flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs text-[#6C7771]">{item.kind} · {item.date} · {item.location}</p>
-                  <p className="font-medium text-[#143227] mt-0.5">{item.title}</p>
-                  <p className="text-sm text-[#525E58] mt-1">{item.summary}</p>
+                  <p className="text-xs text-[#5B6B82]">{item.kind} · {item.date} · {item.location}</p>
+                  <p className="font-medium text-[#0B2545] mt-0.5">{item.title}</p>
+                  <p className="text-sm text-[#475569] mt-1">{item.summary}</p>
                 </div>
-                <button type="button" onClick={() => deleteNewsEvent(item.id)} aria-label={`Delete ${item.title}`} className="p-2 text-[#6C7771] hover:text-red-700 shrink-0">
+                <button type="button" onClick={() => deleteNewsEvent(item.id)} aria-label={`Delete ${item.title}`} className="p-2 text-[#5B6B82] hover:text-red-700 shrink-0">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === 'messages' && (
+        <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
+          {db.contactMessages.length === 0 ? (
+            <p className="p-8 text-sm text-[#5B6B82] text-center">No direct messages submitted from the Contact ETON page yet.</p>
+          ) : db.contactMessages.map((msg) => (
+            <div key={msg.id} className="p-5 space-y-1.5">
+              <p className="text-xs text-[#5B6B82] font-mono tabular-nums">{msg.submittedAt} · {msg.email}</p>
+              <p className="font-medium text-[#0B2545]">{msg.subject} <span className="font-normal text-[#475569]">— {msg.name}</span></p>
+              <p className="text-sm text-[#132033] leading-relaxed">{msg.message}</p>
+            </div>
+          ))}
         </div>
       )}
     </div>

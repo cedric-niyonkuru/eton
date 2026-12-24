@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
+  ContactMessage,
   Course,
   CourseLesson,
   DevelopmentStage,
@@ -19,17 +20,20 @@ import {
 import { INITIAL_SEED } from '../data/seed';
 import { TRANSLATIONS } from '../data/translations';
 
-const STORAGE_KEY = 'eton_ecosystem_db_v2';
+const STORAGE_KEY = 'eton_ecosystem_db_v4';
 const SESSION_KEY = 'eton_ecosystem_session_v1';
 const LANG_KEY = 'eton_ecosystem_lang_v1';
 
 export type PublicPage =
   | 'home'
   | 'about'
-  | 'companies'
+  | 'programs'
+  | 'overview'
+  | 'get-involved'
+  | 'updates'
+  | 'contact'
   | 'team'
   | 'courses'
-  | 'updates'
   | 'resources';
 
 export type WorkspaceTab =
@@ -76,6 +80,8 @@ interface EtonContextValue {
   requestCourseAccess: (courseId: string) => void;
   hasPermission: (permission: Permission, user?: UserAccount | null) => boolean;
   getEntityName: (entityId: string) => string;
+  // Contact
+  submitContactMessage: (input: { name: string; email: string; subject: string; message: string }) => void;
   // Learning & Publishing
   enrollInCourse: (courseId: string) => void;
   toggleLessonComplete: (courseId: string, lessonId: string) => void;
@@ -157,7 +163,11 @@ function loadDatabase(): EtonDatabase {
     if (!parsed || !Array.isArray(parsed.users) || !parsed.siteContent) {
       return INITIAL_SEED;
     }
-    return parsed;
+    return {
+      ...INITIAL_SEED,
+      ...parsed,
+      contactMessages: Array.isArray(parsed.contactMessages) ? parsed.contactMessages : [],
+    };
   } catch {
     return INITIAL_SEED;
   }
@@ -190,11 +200,15 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
+
   const parsePath = useCallback((): { page: PublicPage; courseId: string | null } => {
     if (typeof window === 'undefined') return { page: 'home', courseId: null };
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
     if (path === '/about') return { page: 'about', courseId: null };
-    if (path === '/companies' || path === '/entities') return { page: 'companies', courseId: null };
+    if (path === '/programs') return { page: 'programs', courseId: null };
+    if (path === '/overview' || path === '/companies' || path === '/entities') return { page: 'overview', courseId: null };
+    if (path === '/get-involved') return { page: 'get-involved', courseId: null };
+    if (path === '/contact') return { page: 'contact', courseId: null };
     if (path === '/team') return { page: 'team', courseId: null };
     if (path === '/updates' || path === '/news') return { page: 'updates', courseId: null };
     if (path === '/resources' || path === '/library') return { page: 'resources', courseId: null };
@@ -286,7 +300,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const getEntityName = useCallback(
     (entityId: string) => {
-      if (entityId === 'all') return 'All Ecosystem Entities';
+      if (entityId === 'all') return 'All ETON Institutions';
       return db.entities.find((e) => e.id === entityId)?.name || entityId;
     },
     [db.entities]
@@ -333,7 +347,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { ok: false, error: 'No account found for that email. Switch to Create Account to get started.' };
       }
       if (user.password !== password.trim()) {
-        return { ok: false, error: 'Incorrect password. Try one of the quick demo accounts below.' };
+        return { ok: false, error: 'Incorrect password.' };
       }
       completeSignIn(user);
       return { ok: true };
@@ -358,7 +372,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (db.users.some((u) => u.email.toLowerCase() === email)) {
         return { ok: false, error: 'An ETON account already exists for that email. Sign in instead so you keep one lifelong identity.' };
       }
-      const entityId = input.primaryEntityId || 'eton-academy';
+      const entityId = input.primaryEntityId || db.entities[0]?.id || 'eton-org';
       const seq = String(db.users.length + 101).padStart(4, '0');
       const newUser: UserAccount = {
         id: `usr-${Date.now()}`,
@@ -372,7 +386,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         enrolledCourseIds: pendingCourseId ? [pendingCourseId] : [],
         completedLessonIds: [],
         status: 'active',
-        employmentNote: input.goal?.trim() || 'Self-registered learner account across ETON Ecosystem.',
+        employmentNote: input.goal?.trim() || 'Self-registered learner account across ETON Africa.',
         joinedAt: todayDate(),
         roleHistory: [
           {
@@ -389,15 +403,15 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
           verifiedIdentity: true,
           location: 'Rwanda',
           phone: '',
-          education: 'Not yet recorded',
+          education: '',
           practicalSkills: [],
           trainingHistory: [],
           projects: [],
           leadershipRecord: [],
           practicalEvidence: [],
           assessments: [],
-          currentStage: 'Stage 1 · Foundation',
-          nextTargets: ['Complete first enrolled course lesson', 'Take the comprehension check to earn your certificate'],
+          currentStage: 'Stage 1',
+          nextTargets: [],
           certificates: [],
         },
       };
@@ -419,7 +433,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       completeSignIn(newUser);
       return { ok: true };
     },
-    [db.users, pendingCourseId, completeSignIn]
+    [db.users, db.entities, pendingCourseId, completeSignIn]
   );
 
   const loginAsUserId = useCallback(
@@ -436,6 +450,24 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSelectedCourseId(null);
     setActiveEntityFilter('all');
   }, []);
+
+  const submitContactMessage = useCallback(
+    (input: { name: string; email: string; subject: string; message: string }) => {
+      const entry: ContactMessage = {
+        id: `cmsg-${Date.now()}`,
+        name: input.name.trim(),
+        email: input.email.trim(),
+        subject: input.subject.trim(),
+        message: input.message.trim(),
+        submittedAt: nowStamp(),
+      };
+      setDb((prev) => ({
+        ...prev,
+        contactMessages: [entry, ...prev.contactMessages],
+      }));
+    },
+    []
+  );
 
   const requestCourseAccess = useCallback(
     (courseId: string) => {
@@ -548,7 +580,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   ...pub.comments,
                   {
                     id: `cmt-${Date.now()}`,
-                    authorName: authorName.trim() || 'Community Reader',
+                    authorName: authorName.trim() || 'External Reader',
                     authorRole,
                     text: clean,
                     createdAt: todayDate(),
@@ -595,7 +627,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
             actorName: currentUser.name,
             action: 'Published Resource',
             targetName: newPub.title,
-            details: `Published ${newPub.format} to public Knowledge Library.`,
+            details: `Published ${newPub.format} to public Resources.`,
           },
           ...prev.auditLog,
         ],
@@ -636,12 +668,13 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const createChatChannel = useCallback(
     (name: string, description: string, entityId: string, kind: 'Entity' | 'Course' | 'Mentorship' | 'Leadership') => {
       if (!currentUser) return;
+      const chId = `ch-${Date.now()}`;
       setDb((prev) => ({
         ...prev,
         channels: [
           ...prev.channels,
           {
-            id: `ch-${Date.now()}`,
+            id: chId,
             name: name.trim(),
             description: description.trim(),
             kind,
@@ -649,7 +682,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
             messages: [
               {
                 id: `msg-${Date.now()}`,
-                channelId: `ch-${Date.now()}`,
+                channelId: chId,
                 senderId: currentUser.id,
                 senderName: currentUser.name,
                 senderRole: currentUser.relationshipLabel,
@@ -726,15 +759,15 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
             verifiedIdentity: true,
             location: 'Rwanda',
             phone: '',
-            education: 'Recorded upon orientation',
+            education: '',
             practicalSkills: [],
-            trainingHistory: [{ title: 'Identity Onboarding & Orientation', date: todayDate(), entityId: entityIds[0] || req.requestedEntityId }],
+            trainingHistory: [],
             projects: [],
             leadershipRecord: [],
             practicalEvidence: [],
             assessments: [],
-            currentStage: 'Stage 1 · Foundation',
-            nextTargets: ['Complete first enrolled foundation course', 'Introduce yourself in your entity chat channel'],
+            currentStage: 'Stage 1',
+            nextTargets: [],
             certificates: [],
           },
         };
@@ -806,7 +839,6 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setDb((prev) => {
         const target = prev.users.find((u) => u.id === userId);
         if (!target) return prev;
-        // Always guarantee learning access remains possible on lifelong identity accounts
         const finalPermissions = Array.from(new Set<Permission>(['learn', ...updates.permissions]));
         const nextHistory = [
           ...target.roleHistory,
@@ -871,6 +903,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (db.users.some((u) => u.email.toLowerCase() === normEmail)) {
         return { ok: false, error: 'An identity with that email already exists. Edit its permissions instead of creating a duplicate.' };
       }
+      const fallbackEntity = db.entities[0]?.id || 'eton-org';
       const seq = String(db.users.length + 101).padStart(4, '0');
       const newUser: UserAccount = {
         id: `usr-${Date.now()}`,
@@ -879,7 +912,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: normEmail,
         password: input.password.trim() || 'eton',
         relationshipLabel: input.relationshipLabel,
-        entityIds: input.entityIds.length ? input.entityIds : ['eton-academy'],
+        entityIds: input.entityIds.length ? input.entityIds : [fallbackEntity],
         permissions: Array.from(new Set<Permission>(['learn', ...input.permissions])),
         enrolledCourseIds: [],
         completedLessonIds: [],
@@ -891,7 +924,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
             id: `rh-${Date.now()}`,
             date: todayDate(),
             label: input.relationshipLabel,
-            entityIds: input.entityIds.length ? input.entityIds : ['eton-academy'],
+            entityIds: input.entityIds.length ? input.entityIds : [fallbackEntity],
             note: 'Single lifelong identity issued directly by Founder & CEO.',
             changedBy: currentUser.name,
           },
@@ -901,15 +934,15 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
           verifiedIdentity: true,
           location: 'Rwanda',
           phone: '',
-          education: 'Not yet recorded',
+          education: '',
           practicalSkills: [],
           trainingHistory: [],
           projects: [],
           leadershipRecord: [],
           practicalEvidence: [],
           assessments: [],
-          currentStage: 'Stage 1 · Foundation',
-          nextTargets: ['Complete initial course enrollment'],
+          currentStage: 'Stage 1',
+          nextTargets: [],
           certificates: [],
         },
       };
@@ -930,7 +963,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
       return { ok: true };
     },
-    [currentUser, hasPermission, db.users]
+    [currentUser, hasPermission, db.users, db.entities]
   );
 
   const addPassportNote = useCallback(
@@ -961,7 +994,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 id: `pj-${Date.now()}`,
                 title: clean,
                 role: payload.role?.trim() || 'Contributor',
-                entityId: payload.entityId || u.entityIds[0] || 'eton-academy',
+                entityId: payload.entityId || u.entityIds[0] || 'eton-org',
                 status: 'Active',
                 outcome: payload.detail?.trim() || 'In active implementation.',
               },
@@ -1169,6 +1202,7 @@ export const EtonProvider: React.FC<{ children: React.ReactNode }> = ({ children
         requestCourseAccess,
         hasPermission,
         getEntityName,
+        submitContactMessage,
         enrollInCourse,
         toggleLessonComplete,
         addPublicationFeedback,

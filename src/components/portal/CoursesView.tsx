@@ -74,19 +74,19 @@ export const CoursesView: React.FC = () => {
               setSelectedCourseId(null);
               setActiveLessonId(null);
             }}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#143227] hover:underline underline-offset-4"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#0B2545] hover:underline underline-offset-4"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Courses</span>
           </button>
-          <span className="text-xs text-[#6C7771]">
+          <span className="text-xs text-[#5B6B82]">
             {getEntityName(selectedCourse.entityId)} · {selectedCourse.level} · {selectedCourse.duration}
           </span>
         </div>
 
-        <div className="bg-white border border-[#E3DFD6] rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto lg:min-h-[260px] border-b lg:border-b-0 lg:border-r border-[#E3DFD6]">
+            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto lg:min-h-[260px] border-b lg:border-b-0 lg:border-r border-[#DDE3EC]">
               <ResilientImage
                 src={selectedCourse.imageUrl}
                 alt={selectedCourse.title}
@@ -97,20 +97,20 @@ export const CoursesView: React.FC = () => {
             </div>
             <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#143227]">
+                <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#0B2545]">
                   {selectedCourse.title}
                 </h1>
-                <p className="mt-1 text-xs text-[#6C7771]">
+                <p className="mt-1 text-xs text-[#5B6B82]">
                   Facilitated by {selectedCourse.instructor} · Certificate: {selectedCourse.certificateTitle}
                 </p>
-                <p className="mt-4 text-sm leading-relaxed text-[#525E58]">
+                <p className="mt-4 text-sm leading-relaxed text-[#475569]">
                   {selectedCourse.description}
                 </p>
 
-                <ul className="mt-5 space-y-1.5 text-sm text-[#18221E]">
+                <ul className="mt-5 space-y-1.5 text-sm text-[#132033]">
                   {selectedCourse.outcomes.map((o, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="text-[#8E6126] font-mono text-xs mt-0.5 tabular-nums">
+                      <span className="text-[#9A6F14] font-mono text-xs mt-0.5 tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span>{o}</span>
@@ -119,19 +119,19 @@ export const CoursesView: React.FC = () => {
                 </ul>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E3DFD6] flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-6 pt-5 border-t border-[#DDE3EC] flex flex-wrap items-center justify-between gap-4">
                 {canAccess ? (
                   <>
                     <div className="flex-1 min-w-[180px]">
-                      <div className="flex items-center justify-between text-xs text-[#525E58] mb-1.5 tabular-nums">
+                      <div className="flex items-center justify-between text-xs text-[#475569] mb-1.5 tabular-nums">
                         <span>Progress</span>
                         <span>
                           {completedInCourse}/{selectedCourse.lessons.length} modules ({progressPct}%)
                         </span>
                       </div>
-                      <div className="h-2 bg-[#EFECE5] rounded-full overflow-hidden">
+                      <div className="h-2 bg-[#EDF1F7] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#143227] transition-all duration-300"
+                          className="h-full bg-[#0B2545] transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -140,7 +140,7 @@ export const CoursesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => enrollInCourse(selectedCourse.id)}
-                        className="px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0"
+                        className="px-5 py-2.5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0"
                       >
                         Enroll in Course
                       </button>
@@ -149,15 +149,15 @@ export const CoursesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowCertModal(true)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#F5EFE4] border border-[#E3D5BD] text-xs font-medium text-[#543A16] hover:bg-[#ede4d4] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#FCF6E8] border border-[#E8D6A8] text-xs font-medium text-[#132033] hover:bg-[#F7EBD0] whitespace-nowrap shrink-0"
                       >
-                        <Award className="w-4 h-4 text-[#8E6126]" />
+                        <Award className="w-4 h-4 text-[#9A6F14]" />
                         <span>View Certificate ({earnedCert.credentialCode})</span>
                       </button>
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-[#8E6126]">
+                  <p className="text-sm text-[#9A6F14]">
                     This course belongs to {getEntityName(selectedCourse.entityId)}. Ask the Founder &amp; CEO to add that entity permission to your identity.
                   </p>
                 )}
@@ -168,11 +168,11 @@ export const CoursesView: React.FC = () => {
 
         {canAccess && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-4 bg-white border border-[#E3DFD6] rounded-lg overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#E3DFD6]">
-                <h2 className="text-sm font-semibold text-[#18221E]">Course Modules</h2>
+            <div className="lg:col-span-4 bg-white border border-[#DDE3EC] rounded-lg overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#DDE3EC]">
+                <h2 className="text-sm font-semibold text-[#132033]">Course Modules</h2>
               </div>
-              <div className="divide-y divide-[#E3DFD6]">
+              <div className="divide-y divide-[#DDE3EC]">
                 {selectedCourse.lessons.map((lesson) => {
                   const done = currentUser.completedLessonIds.includes(lesson.id);
                   const isActive = activeLesson?.id === lesson.id;
@@ -182,17 +182,17 @@ export const CoursesView: React.FC = () => {
                       type="button"
                       onClick={() => setActiveLessonId(lesson.id)}
                       className={`w-full px-5 py-4 text-left flex items-start gap-3 transition-colors ${
-                        isActive ? 'bg-[#F2F0EA]' : 'hover:bg-[#FAF9F6]'
+                        isActive ? 'bg-[#EDF1F7]' : 'hover:bg-[#F6F8FB]'
                       }`}
                     >
-                      <span className={`mt-0.5 ${done ? 'text-[#143227]' : 'text-[#8C9590]'}`}>
+                      <span className={`mt-0.5 ${done ? 'text-[#0B2545]' : 'text-[#94A3B8]'}`}>
                         {done ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-[#18221E] leading-snug">
+                        <p className="text-sm font-medium text-[#132033] leading-snug">
                           {lesson.title}
                         </p>
-                        <p className="mt-1 text-xs text-[#6C7771]">
+                        <p className="mt-1 text-xs text-[#5B6B82]">
                           {lesson.format} · {lesson.duration}
                         </p>
                       </div>
@@ -202,21 +202,21 @@ export const CoursesView: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-8 bg-white border border-[#E3DFD6] rounded-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div className="lg:col-span-8 bg-white border border-[#DDE3EC] rounded-lg p-6 sm:p-8 flex flex-col justify-between">
               {activeLesson ? (
                 <>
                   <div className="space-y-5">
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-[#8E6126] font-medium">
+                      <div className="flex items-center gap-2 text-xs text-[#9A6F14] font-medium">
                         <LessonIcon format={activeLesson.format} />
                         <span>
                           {activeLesson.format} · {activeLesson.duration}
                         </span>
                       </div>
-                      <h3 className="mt-2 font-display text-2xl font-medium text-[#143227]">
+                      <h3 className="mt-2 font-display text-2xl font-medium text-[#0B2545]">
                         {activeLesson.title}
                       </h3>
-                      <p className="mt-1.5 text-sm font-medium text-[#525E58]">
+                      <p className="mt-1.5 text-sm font-medium text-[#475569]">
                         {activeLesson.summary}
                       </p>
                     </div>
@@ -225,7 +225,7 @@ export const CoursesView: React.FC = () => {
                       const embedUrl = getYouTubeEmbedUrl(activeLesson.videoUrl);
                       if (!embedUrl) return null;
                       return (
-                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#E3DFD6] bg-[#18221E]">
+                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-[#DDE3EC] bg-[#132033]">
                           <iframe
                             src={embedUrl}
                             title={activeLesson.title}
@@ -238,24 +238,24 @@ export const CoursesView: React.FC = () => {
                       );
                     })()}
 
-                    <div className="p-5 bg-[#FAF9F6] border border-[#E3DFD6] rounded-md">
-                      <p className="text-[15px] leading-[1.75] text-[#18221E]">
+                    <div className="p-5 bg-[#F6F8FB] border border-[#DDE3EC] rounded-md">
+                      <p className="text-[15px] leading-[1.75] text-[#132033]">
                         {activeLesson.content}
                       </p>
                     </div>
 
                     {activeLesson.checkQuestion && (
-                      <div className="p-5 bg-white border border-[#E3DFD6] rounded-md space-y-3">
-                        <p className="text-xs font-medium text-[#8E6126]">Lesson Check (Required to Verify Completion)</p>
-                        <p className="text-sm font-medium text-[#18221E]">{activeLesson.checkQuestion.prompt}</p>
+                      <div className="p-5 bg-white border border-[#DDE3EC] rounded-md space-y-3">
+                        <p className="text-xs font-medium text-[#9A6F14]">Lesson Check (Required to Verify Completion)</p>
+                        <p className="text-sm font-medium text-[#132033]">{activeLesson.checkQuestion.prompt}</p>
                         <div className="space-y-2">
                           {activeLesson.checkQuestion.options.map((opt, idx) => (
                             <label
                               key={idx}
                               className={`flex items-start gap-2.5 p-2.5 rounded-md border text-sm cursor-pointer transition-colors ${
                                 quizAnswers[activeLesson.id] === idx
-                                  ? 'border-[#143227] bg-[#E9EFEA]/50'
-                                  : 'border-[#E3DFD6] hover:bg-[#FAF9F6]'
+                                  ? 'border-[#0B2545] bg-[#ECFDF3]/50'
+                                  : 'border-[#DDE3EC] hover:bg-[#F6F8FB]'
                               }`}
                             >
                               <input
@@ -266,7 +266,7 @@ export const CoursesView: React.FC = () => {
                                   setQuizAnswers((prev) => ({ ...prev, [activeLesson.id]: idx }));
                                   setQuizError(null);
                                 }}
-                                className="mt-0.5 accent-[#143227]"
+                                className="mt-0.5 accent-[#0B2545]"
                               />
                               <span>{opt}</span>
                             </label>
@@ -279,8 +279,8 @@ export const CoursesView: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="mt-8 pt-5 border-t border-[#E3DFD6] flex flex-wrap items-center justify-between gap-4">
-                    <p className="text-xs text-[#6C7771]">
+                  <div className="mt-8 pt-5 border-t border-[#DDE3EC] flex flex-wrap items-center justify-between gap-4">
+                    <p className="text-xs text-[#5B6B82]">
                       Complete every module to automatically generate your verifiable certificate.
                     </p>
                     <button
@@ -299,8 +299,8 @@ export const CoursesView: React.FC = () => {
                       }}
                       className={`px-5 py-2.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         currentUser.completedLessonIds.includes(activeLesson.id)
-                          ? 'bg-[#E9EFEA] text-[#143227] hover:bg-[#dce6de]'
-                          : 'bg-[#143227] text-white hover:bg-[#0E251D]'
+                          ? 'bg-[#ECFDF3] text-[#0B2545] hover:bg-[#DCFCE7]'
+                          : 'bg-[#0B2545] text-white hover:bg-[#081A32]'
                       }`}
                     >
                       {currentUser.completedLessonIds.includes(activeLesson.id)
@@ -310,7 +310,7 @@ export const CoursesView: React.FC = () => {
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-[#525E58]">Select a module to begin.</p>
+                <p className="text-sm text-[#475569]">Select a module to begin.</p>
               )}
             </div>
           </div>
@@ -325,30 +325,30 @@ export const CoursesView: React.FC = () => {
               if (e.target === e.currentTarget) setShowCertModal(false);
             }}
           >
-            <div className="w-full max-w-2xl bg-[#FAF9F6] border-2 border-[#143227] rounded-lg p-8 sm:p-10 text-center space-y-5 relative shadow-2xl">
+            <div className="w-full max-w-2xl bg-[#F6F8FB] border-2 border-[#0B2545] rounded-lg p-8 sm:p-10 text-center space-y-5 relative shadow-2xl">
               <button
                 type="button"
                 onClick={() => setShowCertModal(false)}
                 aria-label="Close certificate"
-                className="absolute top-4 right-4 p-2 text-[#525E58] hover:text-[#18221E] print:hidden"
+                className="absolute top-4 right-4 p-2 text-[#475569] hover:text-[#132033] print:hidden"
               >
                 <X className="w-5 h-5" />
               </button>
-              <p className="font-mono text-xs tracking-wider text-[#8E6126] uppercase">
+              <p className="font-mono text-xs tracking-wider text-[#9A6F14] uppercase">
                 ETON Ecosystem · Official Completion Record
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#143227]">
+              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#0B2545]">
                 {earnedCert.courseTitle}
               </h2>
-              <p className="text-sm text-[#525E58]">This certifies that</p>
-              <p className="font-display text-2xl font-medium text-[#18221E]">
+              <p className="text-sm text-[#475569]">This certifies that</p>
+              <p className="font-display text-2xl font-medium text-[#132033]">
                 {currentUser.name}
               </p>
-              <p className="text-sm text-[#525E58] max-w-md mx-auto leading-relaxed">
+              <p className="text-sm text-[#475569] max-w-md mx-auto leading-relaxed">
                 has completed all required learning modules and verification checks under{' '}
-                <span className="font-medium text-[#18221E]">{getEntityName(earnedCert.entityId)}</span>.
+                <span className="font-medium text-[#132033]">{getEntityName(earnedCert.entityId)}</span>.
               </p>
-              <div className="pt-5 border-t border-[#E3DFD6] flex flex-wrap items-center justify-between gap-4 text-xs text-[#6C7771] font-mono tabular-nums">
+              <div className="pt-5 border-t border-[#DDE3EC] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5B6B82] font-mono tabular-nums">
                 <span>Issued: {earnedCert.issuedAt}</span>
                 <span>Credential ID: {earnedCert.credentialCode}</span>
               </div>
@@ -356,7 +356,7 @@ export const CoursesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print or Save PDF</span>
@@ -378,18 +378,18 @@ export const CoursesView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-medium text-[#143227]">Courses &amp; Modules</h1>
-          <p className="mt-1 text-sm text-[#525E58]">
+          <h1 className="font-display text-3xl font-medium text-[#0B2545]">Courses &amp; Modules</h1>
+          <p className="mt-1 text-sm text-[#475569]">
             Showing courses authorized for your identity across {activeEntityFilter === 'all' ? 'your active entities' : getEntityName(activeEntityFilter)}.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-[#EFECE5] rounded-md self-start">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#EDF1F7] rounded-md self-start">
           <button
             type="button"
             onClick={() => setScope('enrolled')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-              scope === 'enrolled' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+              scope === 'enrolled' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
             }`}
           >
             My Enrolled ({authorizedCourses.filter((c) => currentUser.enrolledCourseIds.includes(c.id)).length})
@@ -398,7 +398,7 @@ export const CoursesView: React.FC = () => {
             type="button"
             onClick={() => setScope('catalog')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-              scope === 'catalog' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+              scope === 'catalog' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
             }`}
           >
             Authorized Catalog ({authorizedCourses.length})
@@ -407,18 +407,24 @@ export const CoursesView: React.FC = () => {
       </div>
 
       {displayedCourses.length === 0 ? (
-        <div className="bg-white border border-[#E3DFD6] rounded-lg p-10 text-center">
-          <p className="font-display text-xl text-[#143227]">No courses in this view yet.</p>
-          <p className="mt-2 text-sm text-[#525E58]">
-            Switch to the Authorized Catalog tab to enroll in a course and begin tracking progress.
+        <div className="bg-white border border-[#DDE3EC] rounded-lg p-10 text-center">
+          <p className="font-display text-xl text-[#0B2545]">
+            {authorizedCourses.length === 0 ? 'No courses published yet.' : 'No courses in this view yet.'}
           </p>
-          <button
-            type="button"
-            onClick={() => setScope('catalog')}
-            className="mt-5 px-5 py-2.5 bg-[#143227] text-white text-sm font-medium rounded-md"
-          >
-            Browse Authorized Catalog
-          </button>
+          <p className="mt-2 text-sm text-[#475569]">
+            {authorizedCourses.length === 0
+              ? 'Publish courses and YouTube video lessons inside the Website CMS tab to make them available here.'
+              : 'Switch to the Authorized Catalog tab to enroll in a course and begin tracking progress.'}
+          </p>
+          {authorizedCourses.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setScope('catalog')}
+              className="mt-5 px-5 py-2.5 bg-[#0B2545] text-white text-sm font-medium rounded-md"
+            >
+              Browse Authorized Catalog
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -429,10 +435,10 @@ export const CoursesView: React.FC = () => {
             return (
               <article
                 key={course.id}
-                className="bg-white border border-[#E3DFD6] rounded-lg overflow-hidden flex flex-col justify-between"
+                className="bg-white border border-[#DDE3EC] rounded-lg overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-[4/3] border-b border-[#E3DFD6] overflow-hidden">
+                  <div className="aspect-[4/3] border-b border-[#DDE3EC] overflow-hidden">
                     <ResilientImage
                       src={course.imageUrl}
                       alt={course.title}
@@ -442,18 +448,18 @@ export const CoursesView: React.FC = () => {
                     />
                   </div>
                   <div className="p-5">
-                    <p className="text-xs text-[#6C7771]">
+                    <p className="text-xs text-[#5B6B82]">
                       {getEntityName(course.entityId)} · {course.duration}
                     </p>
-                    <h2 className="mt-1.5 font-display text-xl font-medium text-[#143227]">
+                    <h2 className="mt-1.5 font-display text-xl font-medium text-[#0B2545]">
                       {course.title}
                     </h2>
-                    <p className="mt-2 text-sm text-[#525E58] line-clamp-2">{course.description}</p>
+                    <p className="mt-2 text-sm text-[#475569] line-clamp-2">{course.description}</p>
                   </div>
                 </div>
 
-                <div className="px-5 pb-5 pt-3 border-t border-[#E3DFD6] space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[#6C7771] tabular-nums">
+                <div className="px-5 pb-5 pt-3 border-t border-[#DDE3EC] space-y-3">
+                  <div className="flex items-center justify-between text-xs text-[#5B6B82] tabular-nums">
                     <span>{isEnrolled ? `${done}/${course.lessons.length} modules completed` : `${course.lessons.length} modules`}</span>
                     <span>{isEnrolled ? `${pct}%` : course.level}</span>
                   </div>
@@ -463,7 +469,7 @@ export const CoursesView: React.FC = () => {
                       if (!isEnrolled) enrollInCourse(course.id);
                       setSelectedCourseId(course.id);
                     }}
-                    className="w-full py-2 px-4 bg-[#143227] hover:bg-[#0E251D] text-white text-xs font-medium rounded-md transition-colors"
+                    className="w-full py-2 px-4 bg-[#0B2545] hover:bg-[#081A32] text-white text-xs font-medium rounded-md transition-colors"
                   >
                     {isEnrolled ? 'Continue Learning' : 'Enroll & Open Course'}
                   </button>

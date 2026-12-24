@@ -25,10 +25,10 @@ const ROLE_LABELS: RelationshipLabel[] = [
 ];
 
 const STAGES: DevelopmentStage[] = [
-  'Stage 1 · Foundation',
-  'Stage 2 · Applied Practice',
-  'Stage 3 · Leadership & Enterprise',
-  'Stage 4 · Community Stewardship',
+  'Stage 1',
+  'Stage 2',
+  'Stage 3',
+  'Stage 4',
 ];
 
 export const FounderConsoleView: React.FC = () => {
@@ -51,7 +51,7 @@ export const FounderConsoleView: React.FC = () => {
   const [editEntities, setEditEntities] = useState<string[]>([]);
   const [editPerms, setEditPerms] = useState<Permission[]>([]);
   const [editNote, setEditNote] = useState('');
-  const [editStage, setEditStage] = useState<DevelopmentStage>('Stage 1 · Foundation');
+  const [editStage, setEditStage] = useState<DevelopmentStage>('Stage 1');
   const [transitionNote, setTransitionNote] = useState('');
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
 
@@ -60,14 +60,14 @@ export const FounderConsoleView: React.FC = () => {
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('eton');
   const [newLabel, setNewLabel] = useState<RelationshipLabel>('Student');
-  const [newEntities, setNewEntities] = useState<string[]>(['eton-academy']);
+  const [newEntities, setNewEntities] = useState<string[]>(['eton-org']);
   const [newPerms, setNewPerms] = useState<Permission[]>(['learn', 'chat']);
   const [newNote, setNewNote] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
 
   if (!hasPermission('founder_admin')) {
     return (
-      <div className="bg-white border border-[#E3DFD6] rounded-lg p-8 text-sm text-[#525E58]">
+      <div className="bg-white border border-[#DDE3EC] rounded-lg p-8 text-sm text-[#475569]">
         This governance console is restricted exclusively to the Founder &amp; CEO identity.
       </div>
     );
@@ -118,7 +118,7 @@ export const FounderConsoleView: React.FC = () => {
     } else if (preset === 'former_employee_learner') {
       setEditLabel('Former Employee · Active Learner');
       setEditPerms(['learn', 'chat']);
-      setEditEntities(['eton-academy']);
+      setEditEntities(['eton-org']);
       setTransitionNote('Employment ended; staff permissions removed while keeping lifelong learning account active.');
     } else {
       setEditLabel('Student');
@@ -155,11 +155,11 @@ export const FounderConsoleView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs text-[#8E6126]">Founder &amp; CEO Governance</p>
-          <h1 className="font-display text-3xl font-medium text-[#143227]">
+          <p className="font-mono text-xs text-[#9A6F14]">Founder &amp; CEO Governance</p>
+          <h1 className="font-display text-3xl font-medium text-[#0B2545]">
             Identities, Approvals &amp; Permissions
           </h1>
-          <p className="mt-1 text-sm text-[#525E58] max-w-2xl">
+          <p className="mt-1 text-sm text-[#475569] max-w-2xl">
             Approve accounts once and adjust permissions whenever someone transitions between student, employee, mentor, or alumni — without creating duplicate accounts or deactivating their learning history.
           </p>
         </div>
@@ -171,7 +171,7 @@ export const FounderConsoleView: React.FC = () => {
             setFeedbackBanner('Demo ecosystem records restored to initial seed state.');
             setTimeout(() => setFeedbackBanner(null), 3500);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#CDC7BA] bg-white hover:bg-[#F2F0EA] text-xs font-medium text-[#18221E] rounded-md self-start whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#C3CDDC] bg-white hover:bg-[#EDF1F7] text-xs font-medium text-[#132033] rounded-md self-start whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset Demo Data</span>
@@ -179,19 +179,19 @@ export const FounderConsoleView: React.FC = () => {
       </div>
 
       {feedbackBanner && (
-        <div className="flex items-center gap-2 p-3.5 rounded-md bg-[#E9EFEA] border border-[#C6D5CA] text-sm text-[#143227]">
+        <div className="flex items-center gap-2 p-3.5 rounded-md bg-[#ECFDF3] border border-[#BBF7D0] text-sm text-[#0B2545]">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{feedbackBanner}</span>
         </div>
       )}
 
       {/* Section tabs */}
-      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EFECE5] rounded-md">
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EDF1F7] rounded-md">
         <button
           type="button"
           onClick={() => setSection('identities')}
           className={`px-4 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-            section === 'identities' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+            section === 'identities' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
           }`}
         >
           Active Identities ({db.users.length})
@@ -200,7 +200,7 @@ export const FounderConsoleView: React.FC = () => {
           type="button"
           onClick={() => setSection('approvals')}
           className={`px-4 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-            section === 'approvals' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+            section === 'approvals' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
           }`}
         >
           Pending Approvals ({pendingRequests.length})
@@ -209,7 +209,7 @@ export const FounderConsoleView: React.FC = () => {
           type="button"
           onClick={() => setSection('create')}
           className={`px-4 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-            section === 'create' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+            section === 'create' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
           }`}
         >
           Issue New Account
@@ -218,7 +218,7 @@ export const FounderConsoleView: React.FC = () => {
           type="button"
           onClick={() => setSection('audit')}
           className={`px-4 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 ${
-            section === 'audit' ? 'bg-white text-[#143227] shadow-xs' : 'text-[#525E58]'
+            section === 'audit' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569]'
           }`}
         >
           Governance Log ({db.auditLog.length})
@@ -229,27 +229,27 @@ export const FounderConsoleView: React.FC = () => {
       {section === 'identities' && (
         <div className="space-y-6">
           {editingUser && (
-            <form onSubmit={handleSaveGovernance} className="bg-white border border-[#143227] rounded-lg p-6 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E3DFD6] pb-4">
+            <form onSubmit={handleSaveGovernance} className="bg-white border border-[#0B2545] rounded-lg p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DDE3EC] pb-4">
                 <div>
-                  <p className="font-mono text-xs text-[#8E6126]">{editingUser.identityCode} · Never Deactivated</p>
-                  <h2 className="font-display text-2xl font-medium text-[#143227]">
+                  <p className="font-mono text-xs text-[#9A6F14]">{editingUser.identityCode} · Never Deactivated</p>
+                  <h2 className="font-display text-2xl font-medium text-[#0B2545]">
                     Edit Permissions: {editingUser.name}
                   </h2>
-                  <p className="text-xs text-[#525E58]">{editingUser.email}</p>
+                  <p className="text-xs text-[#475569]">{editingUser.email}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => applyPreset('promote_employee')}
-                    className="px-3 py-1.5 text-xs font-medium border border-[#CDC7BA] rounded hover:bg-[#F2F0EA]"
+                    className="px-3 py-1.5 text-xs font-medium border border-[#C3CDDC] rounded hover:bg-[#EDF1F7]"
                   >
                     Preset: Student → Employee
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('former_employee_learner')}
-                    className="px-3 py-1.5 text-xs font-medium border border-[#CDC7BA] rounded hover:bg-[#F2F0EA]"
+                    className="px-3 py-1.5 text-xs font-medium border border-[#C3CDDC] rounded hover:bg-[#EDF1F7]"
                   >
                     Preset: Former Employee (Keep Learning)
                   </button>
@@ -258,11 +258,11 @@ export const FounderConsoleView: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#525E58] mb-1">Current Relationship Label</label>
+                  <label className="block text-xs font-medium text-[#475569] mb-1">Current Relationship Label</label>
                   <select
                     value={editLabel}
                     onChange={(e) => setEditLabel(e.target.value as RelationshipLabel)}
-                    className="w-full h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm"
+                    className="w-full h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm"
                   >
                     {ROLE_LABELS.map((r) => (
                       <option key={r} value={r}>{r}</option>
@@ -270,11 +270,11 @@ export const FounderConsoleView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#525E58] mb-1">Development Stage</label>
+                  <label className="block text-xs font-medium text-[#475569] mb-1">Development Stage</label>
                   <select
                     value={editStage}
                     onChange={(e) => setEditStage(e.target.value as DevelopmentStage)}
-                    className="w-full h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm"
+                    className="w-full h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm"
                   >
                     {STAGES.map((st) => (
                       <option key={st} value={st}>{st}</option>
@@ -284,15 +284,15 @@ export const FounderConsoleView: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#525E58] mb-2">Authorized ETON Entities</p>
+                <p className="text-xs font-medium text-[#475569] mb-2">Authorized ETON Entities</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {db.entities.map((ent) => (
-                    <label key={ent.id} className="flex items-center gap-2.5 p-2.5 border border-[#E3DFD6] rounded-md text-sm cursor-pointer hover:bg-[#FAF9F6]">
+                    <label key={ent.id} className="flex items-center gap-2.5 p-2.5 border border-[#DDE3EC] rounded-md text-sm cursor-pointer hover:bg-[#F6F8FB]">
                       <input
                         type="checkbox"
                         checked={editEntities.includes(ent.id)}
                         onChange={() => setEditEntities((arr) => toggleArr(arr, ent.id))}
-                        className="accent-[#143227]"
+                        className="accent-[#0B2545]"
                       />
                       <span>{ent.name}</span>
                     </label>
@@ -301,7 +301,7 @@ export const FounderConsoleView: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#525E58] mb-2">
+                <p className="text-xs font-medium text-[#475569] mb-2">
                   Active Permissions (Learning &amp; Courses always stays enabled so accounts never lose study access)
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -311,8 +311,8 @@ export const FounderConsoleView: React.FC = () => {
                     return (
                       <label
                         key={perm}
-                        className={`flex items-start gap-2.5 p-3 border border-[#E3DFD6] rounded-md ${
-                          locked ? 'bg-[#F2F0EA]' : 'cursor-pointer hover:bg-[#FAF9F6]'
+                        className={`flex items-start gap-2.5 p-3 border border-[#DDE3EC] rounded-md ${
+                          locked ? 'bg-[#EDF1F7]' : 'cursor-pointer hover:bg-[#F6F8FB]'
                         }`}
                       >
                         <input
@@ -320,11 +320,11 @@ export const FounderConsoleView: React.FC = () => {
                           disabled={locked}
                           checked={locked || editPerms.includes(perm)}
                           onChange={() => setEditPerms((arr) => toggleArr(arr, perm))}
-                          className="mt-1 accent-[#143227]"
+                          className="mt-1 accent-[#0B2545]"
                         />
                         <span>
-                          <span className="block text-sm font-medium text-[#18221E]">{meta.label}</span>
-                          <span className="block text-xs text-[#6C7771]">{meta.description}</span>
+                          <span className="block text-sm font-medium text-[#132033]">{meta.label}</span>
+                          <span className="block text-xs text-[#5B6B82]">{meta.description}</span>
                         </span>
                       </label>
                     );
@@ -334,22 +334,22 @@ export const FounderConsoleView: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#525E58] mb-1">Account Status / Employment Note</label>
+                  <label className="block text-xs font-medium text-[#475569] mb-1">Account Status / Employment Note</label>
                   <input
                     type="text"
                     value={editNote}
                     onChange={(e) => setEditNote(e.target.value)}
-                    className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm"
+                    className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#525E58] mb-1">Reason Logged on Role History</label>
+                  <label className="block text-xs font-medium text-[#475569] mb-1">Reason Logged on Role History</label>
                   <input
                     type="text"
                     value={transitionNote}
                     onChange={(e) => setTransitionNote(e.target.value)}
                     placeholder="e.g., Promoted to staff; kept original learning ID"
-                    className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm"
+                    className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm"
                   />
                 </div>
               </div>
@@ -357,14 +357,14 @@ export const FounderConsoleView: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md"
+                  className="px-5 py-2.5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md"
                 >
                   Save Permissions &amp; Log Transition
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="px-5 py-2.5 border border-[#CDC7BA] text-sm font-medium text-[#18221E] rounded-md hover:bg-[#F2F0EA]"
+                  className="px-5 py-2.5 border border-[#C3CDDC] text-sm font-medium text-[#132033] rounded-md hover:bg-[#EDF1F7]"
                 >
                   Cancel
                 </button>
@@ -372,10 +372,10 @@ export const FounderConsoleView: React.FC = () => {
             </form>
           )}
 
-          <div className="bg-white border border-[#E3DFD6] rounded-lg overflow-x-auto">
+          <div className="bg-white border border-[#DDE3EC] rounded-lg overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[780px]">
               <thead>
-                <tr className="border-b border-[#E3DFD6] text-xs font-medium text-[#6C7771]">
+                <tr className="border-b border-[#DDE3EC] text-xs font-medium text-[#5B6B82]">
                   <th className="py-3.5 px-5">Identity</th>
                   <th className="py-3.5 px-4">Relationship</th>
                   <th className="py-3.5 px-4">Authorized Entities</th>
@@ -383,28 +383,28 @@ export const FounderConsoleView: React.FC = () => {
                   <th className="py-3.5 px-5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3DFD6] text-sm">
+              <tbody className="divide-y divide-[#DDE3EC] text-sm">
                 {db.users.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#FAF9F6]">
+                  <tr key={u.id} className="hover:bg-[#F6F8FB]">
                     <td className="py-4 px-5">
-                      <p className="font-medium text-[#143227]">{u.name}</p>
-                      <p className="text-xs text-[#6C7771] font-mono tabular-nums">{u.identityCode} · {u.email}</p>
+                      <p className="font-medium text-[#0B2545]">{u.name}</p>
+                      <p className="text-xs text-[#5B6B82] font-mono tabular-nums">{u.identityCode} · {u.email}</p>
                     </td>
                     <td className="py-4 px-4">
-                      <p className="text-[#18221E]">{u.relationshipLabel}</p>
-                      <p className="text-xs text-[#6C7771] tabular-nums">{u.roleHistory.length} role record{u.roleHistory.length === 1 ? '' : 's'}</p>
+                      <p className="text-[#132033]">{u.relationshipLabel}</p>
+                      <p className="text-xs text-[#5B6B82] tabular-nums">{u.roleHistory.length} role record{u.roleHistory.length === 1 ? '' : 's'}</p>
                     </td>
-                    <td className="py-4 px-4 text-xs text-[#525E58]">
+                    <td className="py-4 px-4 text-xs text-[#475569]">
                       {u.entityIds.map((id) => db.entities.find((e) => e.id === id)?.shortName || id).join(' · ')}
                     </td>
-                    <td className="py-4 px-4 text-xs text-[#525E58] tabular-nums">
+                    <td className="py-4 px-4 text-xs text-[#475569] tabular-nums">
                       {u.permissions.length} active · learn always on
                     </td>
                     <td className="py-4 px-5 text-right">
                       <button
                         type="button"
                         onClick={() => startEdit(u)}
-                        className="px-3.5 py-1.5 text-xs font-medium text-[#143227] border border-[#CDC7BA] rounded hover:bg-[#F2F0EA] whitespace-nowrap"
+                        className="px-3.5 py-1.5 text-xs font-medium text-[#0B2545] border border-[#C3CDDC] rounded hover:bg-[#EDF1F7] whitespace-nowrap"
                       >
                         Edit Permissions
                       </button>
@@ -421,19 +421,19 @@ export const FounderConsoleView: React.FC = () => {
       {section === 'approvals' && (
         <div className="space-y-4">
           {pendingRequests.length === 0 ? (
-            <div className="bg-white border border-[#E3DFD6] rounded-lg p-10 text-center text-sm text-[#525E58]">
+            <div className="bg-white border border-[#DDE3EC] rounded-lg p-10 text-center text-sm text-[#475569]">
               No pending account requests right now. New requests submitted on the public site appear here automatically.
             </div>
           ) : (
             pendingRequests.map((req) => (
-              <article key={req.id} className="bg-white border border-[#E3DFD6] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <article key={req.id} className="bg-white border border-[#DDE3EC] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-1.5">
-                  <p className="text-xs text-[#6C7771] tabular-nums">
+                  <p className="text-xs text-[#5B6B82] tabular-nums">
                     Submitted {req.submittedAt} · Requesting {req.requestedRole} · {getEntityName(req.requestedEntityId)}
                   </p>
-                  <h3 className="font-display text-xl font-medium text-[#143227]">{req.name}</h3>
-                  <p className="text-xs text-[#525E58]">{req.email}</p>
-                  <p className="text-sm text-[#18221E] max-w-2xl">{req.motivation}</p>
+                  <h3 className="font-display text-xl font-medium text-[#0B2545]">{req.name}</h3>
+                  <p className="text-xs text-[#475569]">{req.email}</p>
+                  <p className="text-sm text-[#132033] max-w-2xl">{req.motivation}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
@@ -447,7 +447,7 @@ export const FounderConsoleView: React.FC = () => {
                       setFeedbackBanner(`Approved ${req.name} as ${req.requestedRole} (temp password: eton).`);
                       setTimeout(() => setFeedbackBanner(null), 4000);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#143227] hover:bg-[#0E251D] text-white text-xs font-medium rounded-md whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B2545] hover:bg-[#081A32] text-white text-xs font-medium rounded-md whitespace-nowrap"
                   >
                     <Check className="w-4 h-4" />
                     <span>Approve Identity</span>
@@ -455,7 +455,7 @@ export const FounderConsoleView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => declineRequest(req.id)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#CDC7BA] hover:bg-[#F2F0EA] text-xs font-medium text-[#525E58] rounded-md whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#C3CDDC] hover:bg-[#EDF1F7] text-xs font-medium text-[#475569] rounded-md whitespace-nowrap"
                   >
                     <X className="w-4 h-4" />
                     <span>Decline</span>
@@ -469,43 +469,43 @@ export const FounderConsoleView: React.FC = () => {
 
       {/* Create Direct Account */}
       {section === 'create' && (
-        <form onSubmit={handleCreateDirect} className="bg-white border border-[#E3DFD6] rounded-lg p-6 space-y-5 max-w-3xl">
+        <form onSubmit={handleCreateDirect} className="bg-white border border-[#DDE3EC] rounded-lg p-6 space-y-5 max-w-3xl">
           <div className="flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-[#143227]" />
-            <h2 className="font-display text-xl font-medium text-[#143227]">Issue a New Single Identity</h2>
+            <UserPlus className="w-5 h-5 text-[#0B2545]" />
+            <h2 className="font-display text-xl font-medium text-[#0B2545]">Issue a New Single Identity</h2>
           </div>
           {createError && (
             <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md p-3">{createError}</p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Full Name</label>
-              <input type="text" required value={newName} onChange={(e) => setNewName(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Full Name</label>
+              <input type="text" required value={newName} onChange={(e) => setNewName(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Email Address</label>
-              <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Email Address</label>
+              <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Initial Relationship</label>
-              <select value={newLabel} onChange={(e) => setNewLabel(e.target.value as RelationshipLabel)} className="w-full h-10 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm">
+              <label className="block text-xs font-medium text-[#475569] mb-1">Initial Relationship</label>
+              <select value={newLabel} onChange={(e) => setNewLabel(e.target.value as RelationshipLabel)} className="w-full h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
                 {ROLE_LABELS.map((r) => (
                   <option key={r} value={r}>{r}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#525E58] mb-1">Temporary Password</label>
-              <input type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm font-mono" />
+              <label className="block text-xs font-medium text-[#475569] mb-1">Temporary Password</label>
+              <input type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono" />
             </div>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[#525E58] mb-2">Initial Entities</p>
+            <p className="text-xs font-medium text-[#475569] mb-2">Initial Entities</p>
             <div className="flex flex-wrap gap-3">
               {db.entities.map((ent) => (
-                <label key={ent.id} className="inline-flex items-center gap-2 px-3 py-2 border border-[#E3DFD6] rounded-md text-sm cursor-pointer">
-                  <input type="checkbox" checked={newEntities.includes(ent.id)} onChange={() => setNewEntities((a) => toggleArr(a, ent.id))} className="accent-[#143227]" />
+                <label key={ent.id} className="inline-flex items-center gap-2 px-3 py-2 border border-[#DDE3EC] rounded-md text-sm cursor-pointer">
+                  <input type="checkbox" checked={newEntities.includes(ent.id)} onChange={() => setNewEntities((a) => toggleArr(a, ent.id))} className="accent-[#0B2545]" />
                   <span>{ent.shortName}</span>
                 </label>
               ))}
@@ -513,16 +513,16 @@ export const FounderConsoleView: React.FC = () => {
           </div>
 
           <div>
-            <p className="text-xs font-medium text-[#525E58] mb-2">Initial Permissions</p>
+            <p className="text-xs font-medium text-[#475569] mb-2">Initial Permissions</p>
             <div className="flex flex-wrap gap-3">
               {ALL_PERMISSIONS.filter((p) => p !== 'founder_admin').map((perm) => (
-                <label key={perm} className="inline-flex items-center gap-2 px-3 py-2 border border-[#E3DFD6] rounded-md text-xs cursor-pointer">
+                <label key={perm} className="inline-flex items-center gap-2 px-3 py-2 border border-[#DDE3EC] rounded-md text-xs cursor-pointer">
                   <input
                     type="checkbox"
                     disabled={perm === 'learn'}
                     checked={perm === 'learn' || newPerms.includes(perm)}
                     onChange={() => setNewPerms((a) => toggleArr(a, perm))}
-                    className="accent-[#143227]"
+                    className="accent-[#0B2545]"
                   />
                   <span>{PERMISSION_LABELS[perm].label}</span>
                 </label>
@@ -531,11 +531,11 @@ export const FounderConsoleView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#525E58] mb-1">Onboarding Note</label>
-            <input type="text" value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="e.g., Cohort 06 scholarship recipient" className="w-full h-10 px-3 border border-[#CDC7BA] rounded-md text-sm" />
+            <label className="block text-xs font-medium text-[#475569] mb-1">Onboarding Note</label>
+            <input type="text" value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="e.g., Cohort 06 scholarship recipient" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
           </div>
 
-          <button type="submit" className="px-5 py-2.5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md">
+          <button type="submit" className="px-5 py-2.5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md">
             Create Lifelong Identity
           </button>
         </form>
@@ -543,16 +543,16 @@ export const FounderConsoleView: React.FC = () => {
 
       {/* Governance Audit Log */}
       {section === 'audit' && (
-        <div className="bg-white border border-[#E3DFD6] rounded-lg divide-y divide-[#E3DFD6]">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
           {db.auditLog.map((entry) => (
             <div key={entry.id} className="p-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
               <div>
-                <p className="text-sm font-medium text-[#18221E]">
-                  {entry.action} — <span className="text-[#143227]">{entry.targetName}</span>
+                <p className="text-sm font-medium text-[#132033]">
+                  {entry.action} — <span className="text-[#0B2545]">{entry.targetName}</span>
                 </p>
-                <p className="text-xs text-[#525E58] mt-0.5">{entry.details}</p>
+                <p className="text-xs text-[#475569] mt-0.5">{entry.details}</p>
               </div>
-              <p className="text-xs font-mono text-[#6C7771] tabular-nums whitespace-nowrap shrink-0">
+              <p className="text-xs font-mono text-[#5B6B82] tabular-nums whitespace-nowrap shrink-0">
                 {entry.timestamp} · {entry.actorName}
               </p>
             </div>

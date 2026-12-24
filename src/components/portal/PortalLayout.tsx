@@ -76,20 +76,20 @@ export const PortalLayout: React.FC = () => {
 
   const renderOverview = () => (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E3DFD6] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DDE3EC] pb-6">
         <div>
-          <p className="font-mono text-xs text-[#8E6126]">
+          <p className="font-mono text-xs text-[#9A6F14]">
             {currentUser.identityCode} · {currentUser.relationshipLabel}
           </p>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-medium text-[#143227]">
-            Welcome back, {currentUser.name.split(' ')[0]}
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-medium text-[#0B2545]">
+            Welcome back, {currentUser.name === 'Founder & CEO' ? 'Founder & CEO' : currentUser.name.split(' ')[0]}
           </h1>
-          <p className="mt-1.5 text-sm text-[#525E58]">{currentUser.employmentNote}</p>
+          <p className="mt-1.5 text-sm text-[#475569]">{currentUser.employmentNote}</p>
         </div>
         <button
           type="button"
           onClick={() => setActiveTab('passport')}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#CDC7BA] hover:bg-[#F2F0EA] text-sm font-medium text-[#143227] rounded-md self-start whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#C3CDDC] hover:bg-[#EDF1F7] text-sm font-medium text-[#0B2545] rounded-md self-start whitespace-nowrap shrink-0"
         >
           <span>Open Development Passport</span>
           <ArrowRight className="w-4 h-4" />
@@ -98,27 +98,27 @@ export const PortalLayout: React.FC = () => {
 
       {/* Measured KPI Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white border border-[#E3DFD6] rounded-lg p-5">
-          <p className="text-xs text-[#6C7771]">Current Stage</p>
-          <p className="mt-2 font-display text-lg font-medium text-[#143227] leading-snug">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg p-5">
+          <p className="text-xs text-[#5B6B82]">Current Stage</p>
+          <p className="mt-2 font-display text-lg font-medium text-[#0B2545] leading-snug">
             {currentUser.passport.currentStage}
           </p>
         </div>
-        <div className="bg-white border border-[#E3DFD6] rounded-lg p-5">
-          <p className="text-xs text-[#6C7771]">Modules Completed</p>
-          <p className="mt-2 font-mono text-2xl font-medium text-[#143227] tabular-nums">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg p-5">
+          <p className="text-xs text-[#5B6B82]">Modules Completed</p>
+          <p className="mt-2 font-mono text-2xl font-medium text-[#0B2545] tabular-nums">
             {doneLessons} / {totalLessons}
           </p>
         </div>
-        <div className="bg-white border border-[#E3DFD6] rounded-lg p-5">
-          <p className="text-xs text-[#6C7771]">Authorized Entities</p>
-          <p className="mt-2 font-mono text-2xl font-medium text-[#143227] tabular-nums">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg p-5">
+          <p className="text-xs text-[#5B6B82]">Authorized Entities</p>
+          <p className="mt-2 font-mono text-2xl font-medium text-[#0B2545] tabular-nums">
             {authorizedEntities.length}
           </p>
         </div>
-        <div className="bg-white border border-[#E3DFD6] rounded-lg p-5">
-          <p className="text-xs text-[#6C7771]">Certificates Earned</p>
-          <p className="mt-2 font-mono text-2xl font-medium text-[#143227] tabular-nums">
+        <div className="bg-white border border-[#DDE3EC] rounded-lg p-5">
+          <p className="text-xs text-[#5B6B82]">Certificates Earned</p>
+          <p className="mt-2 font-mono text-2xl font-medium text-[#0B2545] tabular-nums">
             {currentUser.passport.certificates.length}
           </p>
         </div>
@@ -126,33 +126,33 @@ export const PortalLayout: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Enrolled Courses */}
-        <section className="lg:col-span-7 bg-white border border-[#E3DFD6] rounded-lg p-6">
+        <section className="lg:col-span-7 bg-white border border-[#DDE3EC] rounded-lg p-6">
           <div className="flex items-center justify-between gap-4 mb-4">
-            <h2 className="font-display text-xl font-medium text-[#143227]">My Active Courses</h2>
+            <h2 className="font-display text-xl font-medium text-[#0B2545]">My Active Courses</h2>
             <button
               type="button"
               onClick={() => {
                 setSelectedCourseId(null);
                 setActiveTab('courses');
               }}
-              className="text-xs font-medium text-[#143227] hover:underline underline-offset-4"
+              className="text-xs font-medium text-[#0B2545] hover:underline underline-offset-4"
             >
               View all courses
             </button>
           </div>
           {enrolledCourses.length === 0 ? (
-            <p className="text-sm text-[#525E58] py-4">
+            <p className="text-sm text-[#475569] py-4">
               You are not enrolled in any courses yet. Browse your authorized entity catalog to start learning.
             </p>
           ) : (
-            <div className="divide-y divide-[#E3DFD6] border-t border-[#E3DFD6]">
+            <div className="divide-y divide-[#DDE3EC] border-t border-[#DDE3EC]">
               {enrolledCourses.map((c) => {
                 const done = c.lessons.filter((l) => currentUser.completedLessonIds.includes(l.id)).length;
                 return (
                   <div key={c.id} className="py-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#143227] truncate">{c.title}</p>
-                      <p className="text-xs text-[#6C7771]">
+                      <p className="text-sm font-medium text-[#0B2545] truncate">{c.title}</p>
+                      <p className="text-xs text-[#5B6B82]">
                         {getEntityName(c.entityId)} · {done}/{c.lessons.length} modules done
                       </p>
                     </div>
@@ -162,7 +162,7 @@ export const PortalLayout: React.FC = () => {
                         setSelectedCourseId(c.id);
                         setActiveTab('courses');
                       }}
-                      className="px-3.5 py-1.5 text-xs font-medium bg-[#143227] text-white rounded-md whitespace-nowrap shrink-0"
+                      className="px-3.5 py-1.5 text-xs font-medium bg-[#0B2545] text-white rounded-md whitespace-nowrap shrink-0"
                     >
                       Open
                     </button>
@@ -175,12 +175,12 @@ export const PortalLayout: React.FC = () => {
 
         {/* Next Targets & Role Governance Shortcut */}
         <section className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-[#E3DFD6] rounded-lg p-6">
-            <h2 className="font-display text-xl font-medium text-[#143227]">Next Development Targets</h2>
-            <ul className="mt-3 space-y-2 text-sm text-[#18221E]">
+          <div className="bg-white border border-[#DDE3EC] rounded-lg p-6">
+            <h2 className="font-display text-xl font-medium text-[#0B2545]">Next Development Targets</h2>
+            <ul className="mt-3 space-y-2 text-sm text-[#132033]">
               {currentUser.passport.nextTargets.map((target, i) => (
                 <li key={i} className="flex items-start gap-2.5">
-                  <span className="font-mono text-xs text-[#8E6126] mt-0.5 tabular-nums">
+                  <span className="font-mono text-xs text-[#9A6F14] mt-0.5 tabular-nums">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span>{target}</span>
@@ -190,8 +190,8 @@ export const PortalLayout: React.FC = () => {
           </div>
 
           {isFounder && (
-            <div className="bg-[#143227] text-white rounded-lg p-6">
-              <p className="font-mono text-xs text-[#D6C3A3]">Founder &amp; CEO Action Queue</p>
+            <div className="bg-[#0B2545] text-white rounded-lg p-6">
+              <p className="font-mono text-xs text-[#E5C267]">Founder &amp; CEO Action Queue</p>
               <p className="mt-2 font-display text-xl font-medium">
                 {pendingCount} pending account {pendingCount === 1 ? 'request' : 'requests'}
               </p>
@@ -202,7 +202,7 @@ export const PortalLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('founder')}
-                  className="px-4 py-2 bg-white text-[#143227] text-xs font-medium rounded-md whitespace-nowrap"
+                  className="px-4 py-2 bg-white text-[#0B2545] text-xs font-medium rounded-md whitespace-nowrap"
                 >
                   Open Founder Console
                 </button>
@@ -222,19 +222,19 @@ export const PortalLayout: React.FC = () => {
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E3DFD6]">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-[#E3DFD6]">
+    <div className="flex flex-col h-full bg-white border-r border-[#DDE3EC]">
+      <div className="px-5 h-16 flex items-center justify-between border-b border-[#DDE3EC]">
         <button
           type="button"
           onClick={() => setViewMode('public')}
-          className="font-display text-lg font-semibold text-[#143227] whitespace-nowrap"
+          className="font-display text-lg font-semibold text-[#0B2545] whitespace-nowrap"
         >
           {t('brand')}
         </button>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
-          className="lg:hidden p-1.5 text-[#525E58]"
+          className="lg:hidden p-1.5 text-[#475569]"
           aria-label="Close menu"
         >
           <X className="w-5 h-5" />
@@ -242,15 +242,15 @@ export const PortalLayout: React.FC = () => {
       </div>
 
       {/* Entity Scope Switcher */}
-      <div className="px-4 py-4 border-b border-[#E3DFD6]">
-        <label htmlFor="entity-scope" className="block text-xs font-medium text-[#6C7771] mb-1.5">
+      <div className="px-4 py-4 border-b border-[#DDE3EC]">
+        <label htmlFor="entity-scope" className="block text-xs font-medium text-[#5B6B82] mb-1.5">
           {t('entityScope')}
         </label>
         <select
           id="entity-scope"
           value={activeEntityFilter}
           onChange={(e) => setActiveEntityFilter(e.target.value)}
-          className="w-full h-9 px-2.5 bg-[#FAF9F6] border border-[#CDC7BA] rounded-md text-xs font-medium text-[#18221E]"
+          className="w-full h-9 px-2.5 bg-[#F6F8FB] border border-[#C3CDDC] rounded-md text-xs font-medium text-[#132033]"
         >
           <option value="all">{t('allAuthorizedEntities')} ({authorizedEntities.length})</option>
           {authorizedEntities.map((ent) => (
@@ -273,7 +273,7 @@ export const PortalLayout: React.FC = () => {
                 setMobileNavOpen(false);
               }}
               className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                isActive ? 'bg-[#143227] text-white' : 'text-[#525E58] hover:bg-[#F2F0EA] hover:text-[#18221E]'
+                isActive ? 'bg-[#0B2545] text-white' : 'text-[#475569] hover:bg-[#EDF1F7] hover:text-[#132033]'
               }`}
             >
               <span className="flex items-center gap-2.5 truncate">
@@ -281,7 +281,7 @@ export const PortalLayout: React.FC = () => {
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && item.badge > 0 && (
-                <span className={`font-mono text-xs tabular-nums ${isActive ? 'text-white' : 'text-[#8E6126]'}`}>
+                <span className={`font-mono text-xs tabular-nums ${isActive ? 'text-white' : 'text-[#9A6F14]'}`}>
                   {item.badge}
                 </span>
               )}
@@ -291,21 +291,21 @@ export const PortalLayout: React.FC = () => {
       </nav>
 
       {/* Bottom controls */}
-      <div className="p-4 border-t border-[#E3DFD6] space-y-3">
+      <div className="p-4 border-t border-[#DDE3EC] space-y-3">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[#6C7771]">{t('languageLabel')}</span>
-          <div className="inline-flex p-0.5 bg-[#EFECE5] rounded">
+          <span className="text-[#5B6B82]">{t('languageLabel')}</span>
+          <div className="inline-flex p-0.5 bg-[#EDF1F7] rounded">
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`px-2 py-0.5 rounded font-medium ${lang === 'en' ? 'bg-white text-[#143227]' : 'text-[#525E58]'}`}
+              className={`px-2 py-0.5 rounded font-medium ${lang === 'en' ? 'bg-white text-[#0B2545]' : 'text-[#475569]'}`}
             >
               EN
             </button>
             <button
               type="button"
               onClick={() => setLang('rw')}
-              className={`px-2 py-0.5 rounded font-medium ${lang === 'rw' ? 'bg-white text-[#143227]' : 'text-[#525E58]'}`}
+              className={`px-2 py-0.5 rounded font-medium ${lang === 'rw' ? 'bg-white text-[#0B2545]' : 'text-[#475569]'}`}
             >
               RW
             </button>
@@ -315,23 +315,23 @@ export const PortalLayout: React.FC = () => {
         <button
           type="button"
           onClick={() => setViewMode('public')}
-          className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#18221E] border border-[#CDC7BA] rounded-md hover:bg-[#F2F0EA]"
+          className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#132033] border border-[#C3CDDC] rounded-md hover:bg-[#EDF1F7]"
         >
           <Globe className="w-3.5 h-3.5" />
           <span>{t('backToWebsite')}</span>
         </button>
 
-        <div className="pt-2 border-t border-[#E3DFD6] flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-[#DDE3EC] flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#18221E] truncate">{currentUser.name}</p>
-            <p className="text-[11px] text-[#6C7771] truncate">{currentUser.relationshipLabel}</p>
+            <p className="text-xs font-semibold text-[#132033] truncate">{currentUser.name}</p>
+            <p className="text-[11px] text-[#5B6B82] truncate">{currentUser.relationshipLabel}</p>
           </div>
           <button
             type="button"
             onClick={logout}
             aria-label={t('signOut')}
             title={t('signOut')}
-            className="p-2 rounded-md text-[#525E58] hover:text-[#18221E] hover:bg-[#F2F0EA] shrink-0"
+            className="p-2 rounded-md text-[#475569] hover:text-[#132033] hover:bg-[#EDF1F7] shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -341,7 +341,7 @@ export const PortalLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex">
+    <div className="min-h-screen bg-[#F6F8FB] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
@@ -362,24 +362,24 @@ export const PortalLayout: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#E3DFD6] px-4 flex items-center justify-between gap-4">
+        <header className="lg:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#DDE3EC] px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open menu"
-              className="p-2 -ml-2 text-[#18221E]"
+              className="p-2 -ml-2 text-[#132033]"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="font-display text-base font-semibold text-[#143227] truncate">
+            <span className="font-display text-base font-semibold text-[#0B2545] truncate">
               {t('brand')}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setViewMode('public')}
-            className="text-xs font-medium text-[#143227] whitespace-nowrap shrink-0"
+            className="text-xs font-medium text-[#0B2545] whitespace-nowrap shrink-0"
           >
             {t('backToWebsite')}
           </button>

@@ -22,7 +22,7 @@ export const AuthModal: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
-  const [primaryEntity, setPrimaryEntity] = useState(db.entities[0]?.id || 'eton-academy');
+  const [primaryEntity, setPrimaryEntity] = useState(db.entities[0]?.id || 'eton-org');
 
   useEffect(() => {
     setMode(authModalMode);
@@ -50,17 +50,11 @@ export const AuthModal: React.FC = () => {
     if (!res.ok) setError(res.error || 'Unable to create account.');
   };
 
-  const quickUsers = [
-    { id: 'usr-founder', hint: 'CEO · Permissions, Team CMS & Course Video Editor' },
-    { id: 'usr-aline', hint: 'Mentor · Courses, Field Visits & CMS' },
-    { id: 'usr-jeanpaul', hint: 'Student promoted to Employee (same account)' },
-    { id: 'usr-claudine', hint: 'Former Employee kept active for learning' },
-    { id: 'usr-samuel', hint: 'Learner · ETON Academy' },
-  ];
+  const founderUser = db.users.find((u) => u.permissions.includes('founder_admin'));
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14201B]/60 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2545]/60 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -68,11 +62,11 @@ export const AuthModal: React.FC = () => {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      <div className="relative w-full max-w-lg bg-[#FAF9F6] border border-[#E3DFD6] rounded-lg shadow-xl overflow-hidden my-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E3DFD6] bg-white">
+      <div className="relative w-full max-w-lg bg-[#F6F8FB] border border-[#DDE3EC] rounded-lg shadow-xl overflow-hidden my-auto">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDE3EC] bg-white">
           <div>
-            <p className="font-mono text-xs text-[#6C7771]">ETON Single Identity</p>
-            <h2 id="auth-modal-title" className="font-display text-2xl font-medium text-[#18221E] leading-tight">
+            <p className="font-mono text-xs text-[#9A6F14]">ETON Single Identity</p>
+            <h2 id="auth-modal-title" className="font-display text-2xl font-medium text-[#0B2545] leading-tight">
               {mode === 'login' ? 'Sign In' : 'Create Your Account'}
             </h2>
           </div>
@@ -80,7 +74,7 @@ export const AuthModal: React.FC = () => {
             type="button"
             onClick={closeAuthModal}
             aria-label="Close dialog"
-            className="w-10 h-10 flex items-center justify-center rounded-md text-[#525E58] hover:text-[#18221E] hover:bg-[#F2F0EA] transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-md text-[#475569] hover:text-[#0B2545] hover:bg-[#EDF1F7] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -88,13 +82,13 @@ export const AuthModal: React.FC = () => {
 
         <div className="p-6 max-h-[82vh] overflow-y-auto">
           {authModalReason && (
-            <div className="mb-5 flex items-start gap-3 p-3.5 bg-[#F5EFE4] border border-[#E3D5BD] rounded-md text-sm text-[#543A16]">
-              <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#8E6126]" />
+            <div className="mb-5 flex items-start gap-3 p-3.5 bg-[#FCF6E8] border border-[#E8D6A8] rounded-md text-sm text-[#132033]">
+              <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#9A6F14]" />
               <p className="leading-relaxed">{authModalReason}</p>
             </div>
           )}
 
-          <div className="inline-flex items-center gap-1 p-1 mb-6 bg-[#EFECE5] rounded-md">
+          <div className="inline-flex items-center gap-1 p-1 mb-6 bg-[#EDF1F7] rounded-md">
             <button
               type="button"
               onClick={() => {
@@ -102,7 +96,7 @@ export const AuthModal: React.FC = () => {
                 setError(null);
               }}
               className={`px-4 py-1.5 text-sm font-medium rounded whitespace-nowrap shrink-0 transition-colors ${
-                mode === 'login' ? 'bg-white text-[#18221E] shadow-xs' : 'text-[#525E58] hover:text-[#18221E]'
+                mode === 'login' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569] hover:text-[#0B2545]'
               }`}
             >
               Sign In
@@ -114,7 +108,7 @@ export const AuthModal: React.FC = () => {
                 setError(null);
               }}
               className={`px-4 py-1.5 text-sm font-medium rounded whitespace-nowrap shrink-0 transition-colors ${
-                mode === 'signup' ? 'bg-white text-[#18221E] shadow-xs' : 'text-[#525E58] hover:text-[#18221E]'
+                mode === 'signup' ? 'bg-white text-[#0B2545] shadow-xs' : 'text-[#475569] hover:text-[#0B2545]'
               }`}
             >
               Create Account
@@ -131,7 +125,7 @@ export const AuthModal: React.FC = () => {
             <>
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="eton-login-email" className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  <label htmlFor="eton-login-email" className="block text-sm font-medium text-[#132033] mb-1.5">
                     Email
                   </label>
                   <input
@@ -140,12 +134,12 @@ export const AuthModal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="founder@eton.rw"
-                    className="w-full h-11 px-3.5 bg-white border border-[#CDC7BA] rounded-md text-sm text-[#18221E] focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                    placeholder="info@etonafrica.org"
+                    className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm text-[#132033] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="eton-login-password" className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  <label htmlFor="eton-login-password" className="block text-sm font-medium text-[#132033] mb-1.5">
                     Password
                   </label>
                   <input
@@ -155,69 +149,64 @@ export const AuthModal: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="w-full h-11 px-3.5 bg-white border border-[#CDC7BA] rounded-md text-sm text-[#18221E] focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                    className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm text-[#132033] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full h-11 inline-flex items-center justify-center gap-2 px-5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md transition-colors"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 px-5 bg-[#0B2545] hover:bg-[#081A32] text-white text-sm font-medium rounded-md transition-colors"
                 >
                   <span>Sign In</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
 
-              <p className="mt-4 text-center text-xs text-[#525E58]">
+              <p className="mt-4 text-center text-xs text-[#475569]">
                 New to ETON?{' '}
                 <button
                   type="button"
                   onClick={() => setMode('signup')}
-                  className="font-medium text-[#143227] underline underline-offset-4"
+                  className="font-medium text-[#166534] underline underline-offset-4"
                 >
                   Create a free learning account
                 </button>
               </p>
 
-              <div className="mt-6 pt-5 border-t border-[#E3DFD6]">
-                <p className="text-xs font-medium text-[#525E58] mb-3">
-                  Demo identities (password: <span className="font-mono text-[#18221E]">eton</span>):
-                </p>
-                <div className="divide-y divide-[#E3DFD6] border border-[#E3DFD6] rounded-md bg-white overflow-hidden">
-                  {quickUsers.map(({ id, hint }) => {
-                    const u = db.users.find((x) => x.id === id);
-                    if (!u) return null;
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => loginAsUserId(u.id)}
-                        className="w-full flex items-center justify-between gap-4 px-4 py-2.5 text-left hover:bg-[#F5F3EE] transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#18221E] truncate">
-                            {u.name}
-                            <span className="ml-2 text-xs font-normal text-[#6C7771]">
-                              {u.relationshipLabel}
-                            </span>
-                          </p>
-                          <p className="text-xs text-[#6C7771] truncate">{hint}</p>
-                        </div>
-                        <span className="text-xs font-medium text-[#143227] whitespace-nowrap shrink-0">
-                          Enter →
+              {founderUser && (
+                <div className="mt-6 pt-5 border-t border-[#DDE3EC]">
+                  <p className="text-xs font-medium text-[#475569] mb-2.5">
+                    Preview admin access (password: <span className="font-mono text-[#132033]">eton</span>):
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => loginAsUserId(founderUser.id)}
+                    className="w-full flex items-center justify-between gap-4 px-4 py-3 text-left bg-white border border-[#DDE3EC] hover:border-[#0B2545]/40 rounded-md transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#0B2545] truncate">
+                        {founderUser.name}
+                        <span className="ml-2 text-xs font-normal text-[#5B6B82]">
+                          {founderUser.email}
                         </span>
-                      </button>
-                    );
-                  })}
+                      </p>
+                      <p className="text-xs text-[#5B6B82] truncate">
+                        Permissions, Team CMS, News &amp; Projects, Courses &amp; YouTube Video Manager
+                      </p>
+                    </div>
+                    <span className="text-xs font-medium text-[#166534] whitespace-nowrap shrink-0">
+                      Enter →
+                    </span>
+                  </button>
                 </div>
-              </div>
+              )}
             </>
           ) : (
             <form onSubmit={handleSignupSubmit} className="space-y-4">
-              <p className="text-sm text-[#525E58] leading-relaxed">
-                Start learning immediately with one lifelong ETON account. If you later join staff or another ETON entity, the CEO updates permissions on this same account — no duplicate signups needed.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                Create one lifelong ETON account to access courses and updates. If you later serve as staff or join another ETON institution, the Founder &amp; CEO updates permissions on this same account.
               </p>
               <div>
-                <label htmlFor="signup-name" className="block text-sm font-medium text-[#18221E] mb-1.5">
+                <label htmlFor="signup-name" className="block text-sm font-medium text-[#132033] mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -227,11 +216,11 @@ export const AuthModal: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full h-11 px-3.5 bg-white border border-[#CDC7BA] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                  className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                 />
               </div>
               <div>
-                <label htmlFor="signup-email" className="block text-sm font-medium text-[#18221E] mb-1.5">
+                <label htmlFor="signup-email" className="block text-sm font-medium text-[#132033] mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -241,11 +230,11 @@ export const AuthModal: React.FC = () => {
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full h-11 px-3.5 bg-white border border-[#CDC7BA] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                  className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                 />
               </div>
               <div>
-                <label htmlFor="signup-password" className="block text-sm font-medium text-[#18221E] mb-1.5">
+                <label htmlFor="signup-password" className="block text-sm font-medium text-[#132033] mb-1.5">
                   Create Password
                 </label>
                 <input
@@ -256,18 +245,18 @@ export const AuthModal: React.FC = () => {
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
                   placeholder="At least 4 characters"
-                  className="w-full h-11 px-3.5 bg-white border border-[#CDC7BA] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                  className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                 />
               </div>
               <div>
-                <label htmlFor="signup-entity" className="block text-sm font-medium text-[#18221E] mb-1.5">
-                  Primary Learning Track
+                <label htmlFor="signup-entity" className="block text-sm font-medium text-[#132033] mb-1.5">
+                  Primary Institution
                 </label>
                 <select
                   id="signup-entity"
                   value={primaryEntity}
                   onChange={(e) => setPrimaryEntity(e.target.value)}
-                  className="w-full h-11 px-3 bg-white border border-[#CDC7BA] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#143227]/30 focus:border-[#143227]"
+                  className="w-full h-11 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                 >
                   {db.entities.map((ent) => (
                     <option key={ent.id} value={ent.id}>
@@ -278,17 +267,17 @@ export const AuthModal: React.FC = () => {
               </div>
               <button
                 type="submit"
-                className="w-full h-11 inline-flex items-center justify-center gap-2 px-5 bg-[#143227] hover:bg-[#0E251D] text-white text-sm font-medium rounded-md transition-colors"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 px-5 bg-[#166534] hover:bg-[#14532D] text-white text-sm font-medium rounded-md transition-colors"
               >
                 <span>Create Account &amp; Start Learning</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <p className="text-center text-xs text-[#525E58]">
+              <p className="text-center text-xs text-[#475569]">
                 Already have an account?{' '}
                 <button
                   type="button"
                   onClick={() => setMode('login')}
-                  className="font-medium text-[#143227] underline underline-offset-4"
+                  className="font-medium text-[#0B2545] underline underline-offset-4"
                 >
                   Sign in
                 </button>

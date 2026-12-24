@@ -19,10 +19,10 @@ export type RelationshipLabel =
   | 'Partner';
 
 export type DevelopmentStage =
-  | 'Stage 1 · Foundation'
-  | 'Stage 2 · Applied Practice'
-  | 'Stage 3 · Leadership & Enterprise'
-  | 'Stage 4 · Community Stewardship';
+  | 'Stage 1'
+  | 'Stage 2'
+  | 'Stage 3'
+  | 'Stage 4';
 
 export interface Entity {
   id: string;
@@ -31,6 +31,8 @@ export interface Entity {
   legalType: string;
   tagline: string;
   description: string;
+  whyItExists: string;
+  contribution: string;
   focusAreas: string[];
   location: string;
   established: string;
@@ -107,12 +109,22 @@ export interface Publication {
 export interface NewsEventItem {
   id: string;
   title: string;
-  kind: 'News' | 'Event' | 'Update';
+  kind: 'News' | 'Project' | 'Photo' | 'Video' | 'Update';
   entityId: string;
   date: string;
   location: string;
   summary: string;
+  mediaUrl?: string;
   published: boolean;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  submittedAt: string;
 }
 
 export interface RoleHistoryEntry {
@@ -181,7 +193,7 @@ export interface UserAccount {
   permissions: Permission[];
   enrolledCourseIds: string[];
   completedLessonIds: string[];
-  status: 'active'; // Single identity accounts are never deactivated for learners
+  status: 'active';
   employmentNote: string;
   joinedAt: string;
   avatarUrl?: string;
@@ -221,22 +233,85 @@ export interface ChatChannel {
   messages: ChatMessage[];
 }
 
+export interface ImpactArea {
+  title: string;
+  body: string[];
+  quote: string;
+  closing: string;
+}
+
+export interface ProgramItem {
+  number: string;
+  title: string;
+  lines: string[];
+}
+
+export interface SocialLinkItem {
+  platform: string;
+  handle: string;
+  url: string;
+}
+
 export interface SiteContent {
+  domain: string;
+  organizationFullName: string;
+  tagline: string;
+  slogan: string;
   heroKicker: string;
   heroTitle: string;
   heroSubtitle: string;
+  heroQuote: string;
+  heroSecondaryQuote: string;
   heroPrimaryCta: string;
   heroSecondaryCta: string;
   heroImageUrl: string;
+  welcomeMessage: string;
+  aboutBriefParagraphs: string[];
+  impactIntroTitle: string;
+  impactIntroLines: string[];
+  impactAreas: ImpactArea[];
+  togetherForLastingChange: string[];
+  howWeEmpower: string;
   aboutHeading: string;
   aboutIntro: string;
+  aboutStory: string[];
+  aboutCallingIntro: string;
+  aboutCallingLines: string[];
+  etonSongLines: string[];
+  etonSongCredit: string;
   aboutMission: string;
   aboutVision: string;
+  aboutGoal: string;
+  aboutMotto: string;
+  aboutObjectives: string;
+  aboutPhilosophy: string;
+  programsIntro: string[];
+  programs: ProgramItem[];
+  overviewTagline: string;
+  overviewIntro: string;
+  overviewBiggerPicture: string[];
+  overviewPlatformNote: string[];
+  whatMakesDifferent: { title: string; description: string }[];
+  getInvolvedIntro: string[];
+  donationPhone: string;
+  donationPhoneOwner: string;
+  bankAccountName: string;
+  bankName: string;
+  bankAccountNumber: string;
+  transparencyPromise: string;
+  whyGetInvolvedQuote: string;
+  updatesIntro: string[];
+  updatesTransparency: string[];
+  updatesPhotoCaption: string;
+  updatesPhotoQuote: string;
   pillars: { title: string; description: string }[];
   contactEmail: string;
+  secondaryEmail: string;
   contactPhone: string;
   contactLocation: string;
   officeHours: string;
+  whatsappCommunityUrl: string;
+  socialLinks: SocialLinkItem[];
   footerNote: string;
 }
 
@@ -256,6 +331,7 @@ export interface EtonDatabase {
   courses: Course[];
   publications: Publication[];
   newsEvents: NewsEventItem[];
+  contactMessages: ContactMessage[];
   users: UserAccount[];
   pendingRequests: PendingRequest[];
   channels: ChatChannel[];

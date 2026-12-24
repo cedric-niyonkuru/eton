@@ -22,21 +22,21 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EBE8E0] text-[#143227] p-6 select-none ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EDF1F7] text-[#0B2545] p-6 select-none ${className}`}
         role="img"
         aria-label={alt}
       >
         {initials ? (
-          <span className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#143227]">
+          <span className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#0B2545]">
             {initials}
           </span>
         ) : (
           <div className="text-center max-w-[220px]">
-            <p className="font-display text-lg font-medium leading-snug text-[#143227]">
+            <p className="font-display text-lg font-medium leading-snug text-[#0B2545]">
               {fallbackTitle || alt}
             </p>
             {fallbackSubtitle && (
-              <p className="mt-1.5 text-xs text-[#525E58]">{fallbackSubtitle}</p>
+              <p className="mt-1.5 text-xs text-[#475569]">{fallbackSubtitle}</p>
             )}
           </div>
         )}
