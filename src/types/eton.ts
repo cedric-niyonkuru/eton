@@ -36,6 +36,7 @@ export interface Entity {
   focusAreas: string[];
   location: string;
   established: string;
+  logoUrl?: string;
   visiblePublicly: boolean;
 }
 

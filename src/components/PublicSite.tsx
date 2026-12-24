@@ -295,6 +295,67 @@ export const PublicSite: React.FC = () => {
         </div>
       </section>
 
+      {/* Our Three Institutions — Official Logos */}
+      <section className="pt-10 border-t border-[#DDE3EC] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-[#9A6F14] mb-1">One Vision. Three Institutions.</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#0B2545]">
+              Our Ecosystem Institutions
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigatePublic('overview')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#166534] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+          >
+            <span>Open ETON Africa Overview</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {visibleEntities.map((entity) => {
+            const bgClass =
+              entity.id === 'eton-united-fc'
+                ? 'bg-black'
+                : entity.id === 'eton-org'
+                  ? 'bg-[#FBF6EE]'
+                  : 'bg-white';
+            return (
+              <button
+                key={entity.id}
+                type="button"
+                onClick={() => navigatePublic('overview')}
+                className="group text-left bg-white border border-[#DDE3EC] hover:border-[#0B2545]/40 rounded-lg overflow-hidden flex flex-col transition-colors"
+              >
+                <div className={`h-48 w-full flex items-center justify-center p-4 border-b border-[#DDE3EC] ${bgClass}`}>
+                  <ResilientImage
+                    src={entity.logoUrl}
+                    alt={`${entity.name} official logo`}
+                    fallbackTitle={entity.shortName}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-display text-lg font-medium text-[#0B2545] group-hover:underline underline-offset-4">
+                      {entity.name}
+                    </h3>
+                    {entity.legalType && (
+                      <p className="mt-0.5 text-xs text-[#5B6B82]">{entity.legalType}</p>
+                    )}
+                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#475569] line-clamp-2">
+                    {entity.contribution || entity.tagline}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Core Page Directory */}
       <section className="pt-10 border-t border-[#DDE3EC] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {[
@@ -513,31 +574,51 @@ export const PublicSite: React.FC = () => {
           <p className="mt-1 text-sm text-[#475569]">Each institution responds to a different dimension of the shared vision.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {visibleEntities.map((entity) => (
-            <article key={entity.id} className="bg-white border border-[#DDE3EC] rounded-lg p-7 flex flex-col justify-between">
-              <div>
-                <h3 className="font-display text-2xl font-medium text-[#0B2545]">{entity.name}</h3>
-                {(entity.legalType || entity.established) && (
-                  <p className="mt-1 text-xs text-[#5B6B82]">
-                    {[entity.legalType, entity.established ? `Est. ${entity.established}` : ''].filter(Boolean).join(' · ')}
-                  </p>
-                )}
-                <div className="mt-5 space-y-4 text-sm leading-relaxed">
-                  <div>
-                    <p className="text-xs font-medium text-[#9A6F14] mb-1">Why it exists</p>
-                    <p className="text-[#132033]">{entity.whyItExists || entity.description}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-[#166534] mb-1">Its contribution</p>
-                    <p className="text-[#475569]">{entity.contribution || entity.tagline}</p>
+          {visibleEntities.map((entity) => {
+            const bgClass =
+              entity.id === 'eton-united-fc'
+                ? 'bg-black'
+                : entity.id === 'eton-org'
+                  ? 'bg-[#FBF6EE]'
+                  : 'bg-white';
+            return (
+              <article key={entity.id} className="bg-white border border-[#DDE3EC] rounded-lg overflow-hidden flex flex-col justify-between">
+                <div>
+                  {entity.logoUrl && (
+                    <div className={`h-52 w-full flex items-center justify-center p-5 border-b border-[#DDE3EC] ${bgClass}`}>
+                      <ResilientImage
+                        src={entity.logoUrl}
+                        alt={`${entity.name} official logo`}
+                        fallbackTitle={entity.shortName}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </div>
+                  )}
+                  <div className="p-7">
+                    <h3 className="font-display text-2xl font-medium text-[#0B2545]">{entity.name}</h3>
+                    {(entity.legalType || entity.established) && (
+                      <p className="mt-1 text-xs text-[#5B6B82]">
+                        {[entity.legalType, entity.established ? `Est. ${entity.established}` : ''].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                    <div className="mt-5 space-y-4 text-sm leading-relaxed">
+                      <div>
+                        <p className="text-xs font-medium text-[#9A6F14] mb-1">Why it exists</p>
+                        <p className="text-[#132033]">{entity.whyItExists || entity.description}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-[#166534] mb-1">Its contribution</p>
+                        <p className="text-[#475569]">{entity.contribution || entity.tagline}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="mt-6 pt-4 border-t border-[#DDE3EC] text-xs text-[#5B6B82]">
-                {entity.focusAreas.join(' · ')}
-              </p>
-            </article>
-          ))}
+                <p className="px-7 py-4 border-t border-[#DDE3EC] text-xs text-[#5B6B82]">
+                  {entity.focusAreas.join(' · ')}
+                </p>
+              </article>
+            );
+          })}
         </div>
       </section>
 

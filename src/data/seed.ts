@@ -269,6 +269,7 @@ export const INITIAL_SEED: EtonDatabase = {
       focusAreas: ['Discipleship', 'Leadership', 'Entrepreneurship'],
       location: 'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
       established: '',
+      logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_19.17.25_bcb1eea9.jpeg',
       visiblePublicly: true,
     },
     {
@@ -286,6 +287,7 @@ export const INITIAL_SEED: EtonDatabase = {
       focusAreas: ['Entrepreneurship', 'Economic Empowerment', 'Sustainable Projects'],
       location: 'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
       established: '',
+      logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_19.16.27_8213b8dc.jpeg',
       visiblePublicly: true,
     },
     {
@@ -303,6 +305,7 @@ export const INITIAL_SEED: EtonDatabase = {
       focusAreas: ['Football & Games', 'Unity & Discipline', 'Community Engagement'],
       location: 'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
       established: '',
+      logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-24_at_19.15.08_03b31d98.jpeg',
       visiblePublicly: true,
     },
   ],

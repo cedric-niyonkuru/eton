@@ -375,10 +375,23 @@ export const CmsEditorView: React.FC = () => {
           <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
             {db.entities.map((ent) => (
               <div key={ent.id} className="p-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-[#0B2545]">{ent.name}</p>
-                  <p className="text-xs text-[#5B6B82]">{ent.legalType} · {ent.location} · Est. {ent.established}</p>
-                  <p className="text-sm text-[#475569] mt-1">{ent.tagline}</p>
+                <div className="flex items-start gap-4 min-w-0">
+                  {ent.logoUrl && (
+                    <div
+                      className={`w-14 h-14 rounded-md border border-[#DDE3EC] shrink-0 overflow-hidden flex items-center justify-center p-1 ${
+                        ent.id === 'eton-united-fc' ? 'bg-black' : ent.id === 'eton-org' ? 'bg-[#FBF6EE]' : 'bg-white'
+                      }`}
+                    >
+                      <img src={ent.logoUrl} alt={ent.name} className="max-w-full max-h-full object-contain" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-medium text-[#0B2545]">{ent.name}</p>
+                    <p className="text-xs text-[#5B6B82]">
+                      {[ent.legalType, ent.location, ent.established ? `Est. ${ent.established}` : ''].filter(Boolean).join(' · ')}
+                    </p>
+                    <p className="text-sm text-[#475569] mt-1">{ent.tagline}</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
