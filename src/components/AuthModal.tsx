@@ -134,7 +134,7 @@ export const AuthModal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="info@etonafrica.org"
+                    placeholder="niyonkuru044@gmail.com"
                     className="w-full h-11 px-3.5 bg-white border border-[#C3CDDC] rounded-md text-sm text-[#132033] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/25 focus:border-[#0B2545]"
                   />
                 </div>

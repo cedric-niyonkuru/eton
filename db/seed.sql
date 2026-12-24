@@ -11,7 +11,7 @@ VALUES
     'eton-org',
     'ETON Organization',
     'ETON Organization',
-    '',
+    'Initiative',
     'Developing hearts, minds and the capacity to identify opportunities, solve problems and serve communities.',
     'To nurture people whose character, leadership and entrepreneurial thinking contribute to meaningful transformation.',
     ARRAY['Discipleship', 'Leadership', 'Entrepreneurship'],
@@ -22,7 +22,7 @@ VALUES
     'eton-enterprise',
     'ETON Social Enterprise Ltd',
     'Social Enterprise',
-    'Ltd Company',
+    'Registered Legal Entity (Ltd)',
     'Turning potential into practical economic opportunities.',
     'To strengthen the economic empowerment dimension of ETON''s entrepreneurship pillar by addressing challenges at their roots.',
     ARRAY['Entrepreneurship', 'Economic Empowerment', 'Sustainable Projects'],
@@ -33,7 +33,7 @@ VALUES
     'eton-united-fc',
     'ETON United FC',
     'ETON United FC',
-    'Football Club',
+    'Initiative',
     'Using sport as an environment for unity, discipline, relationships, visibility and wider community engagement.',
     'To create environments where people come together through football and other games, build relationships and spread the ETON vision.',
     ARRAY['Football & Games', 'Unity & Discipline', 'Community Engagement'],
@@ -62,23 +62,23 @@ INSERT INTO site_content (
     {"title":"Leadership Principles – Inspiring Minds","description":"Training servant leaders who model integrity, wisdom, and vision while uniting others to solve problems."},
     {"title":"Entrepreneurship Skills – Empowering Hands","description":"Practical skills to create businesses, jobs, and sustainable community-based economic growth."}
   ]'::jsonb,
-  'etonempowers@gmail.com',
+  'niyonkuru044@gmail.com',
   '+250 780 468 200',
   'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
   '',
   '© 2026 Empowerment Transformational Outreach Network (ETON)'
 ) ON CONFLICT (id) DO NOTHING;
 
--- Founder & CEO Single Identity (update full name, email, and password immediately on deploy)
+-- Founder & CEO Single Identity (replace password immediately on deploy)
 INSERT INTO users (id, identity_code, name, email, password_hash, relationship_label, employment_note, joined_at)
 VALUES (
   '00000000-0000-0000-0000-000000000001',
   'ETON-ID-0001',
-  'Founder & CEO',
-  'info@etonafrica.org',
+  'Niyonkuru Cedric',
+  'niyonkuru044@gmail.com',
   crypt('CHANGE_ME_ON_DEPLOY', gen_salt('bf')),
   'Founder & CEO',
-  'Primary governance account across ETON Organization, ETON Social Enterprise Ltd, and ETON United FC.',
+  'Founder & CEO across ETON Organization, ETON Social Enterprise Ltd, and ETON United FC.',
   '2025-01-01'
 ) ON CONFLICT (email) DO NOTHING;
 

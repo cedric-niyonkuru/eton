@@ -232,8 +232,8 @@ export const INITIAL_SEED: EtonDatabase = {
           'Practical skills to create businesses, jobs, and sustainable community-based economic growth.',
       },
     ],
-    contactEmail: 'etonempowers@gmail.com',
-    secondaryEmail: 'info@etonafrica.org',
+    contactEmail: 'niyonkuru044@gmail.com',
+    secondaryEmail: 'etonempowers@gmail.com',
     contactPhone: '+250 780 468 200',
     contactLocation: 'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
     officeHours: '',
@@ -258,7 +258,7 @@ export const INITIAL_SEED: EtonDatabase = {
       id: 'eton-org',
       name: 'ETON Organization',
       shortName: 'ETON Organization',
-      legalType: '',
+      legalType: 'Initiative',
       tagline: 'Developing hearts, minds and the capacity to identify opportunities, solve problems and serve communities.',
       description:
         'To nurture people whose character, leadership and entrepreneurial thinking contribute to meaningful transformation.',
@@ -275,7 +275,7 @@ export const INITIAL_SEED: EtonDatabase = {
       id: 'eton-enterprise',
       name: 'ETON Social Enterprise Ltd',
       shortName: 'Social Enterprise',
-      legalType: 'Ltd Company',
+      legalType: 'Registered Legal Entity (Ltd)',
       tagline: 'Turning potential into practical economic opportunities.',
       description:
         'To strengthen the economic empowerment dimension of ETON’s entrepreneurship pillar by addressing challenges at their roots.',
@@ -292,7 +292,7 @@ export const INITIAL_SEED: EtonDatabase = {
       id: 'eton-united-fc',
       name: 'ETON United FC',
       shortName: 'ETON United FC',
-      legalType: 'Football Club',
+      legalType: 'Initiative',
       tagline: 'Using sport as an environment for unity, discipline, relationships, visibility and wider community engagement.',
       description:
         'To create environments where people come together through football and other games, build relationships and spread the ETON vision.',
@@ -312,13 +312,13 @@ export const INITIAL_SEED: EtonDatabase = {
   publications: [],
   newsEvents: [],
   contactMessages: [],
-  // Single neutral Founder & CEO account (confirm exact full name & login email before launch).
+  // Founder & CEO primary governance account (confirmed by Founder & CEO).
   users: [
     {
       id: 'usr-founder',
       identityCode: 'ETON-ID-0001',
-      name: 'Founder & CEO',
-      email: 'info@etonafrica.org',
+      name: 'Niyonkuru Cedric',
+      email: 'niyonkuru044@gmail.com',
       password: 'eton',
       relationshipLabel: 'Founder & CEO',
       entityIds: ['eton-org', 'eton-enterprise', 'eton-united-fc'],
@@ -335,7 +335,7 @@ export const INITIAL_SEED: EtonDatabase = {
       enrolledCourseIds: [],
       completedLessonIds: [],
       status: 'active',
-      employmentNote: 'Primary governance account across ETON Organization, ETON Social Enterprise Ltd, and ETON United FC. Update full name and email once confirmed.',
+      employmentNote: 'Founder & CEO across ETON Organization, ETON Social Enterprise Ltd, and ETON United FC.',
       joinedAt: '2025-01-01',
       roleHistory: [
         {
