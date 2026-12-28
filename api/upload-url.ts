@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { createR2PresignedUpload, hasR2Config, isAllowedImageType } from './_lib/r2';
+import { createR2PresignedUpload, hasR2Config, isAllowedMediaType } from './_lib/r2';
 import { getSql, hasDatabaseUrl } from './_lib/neon';
 
 type ApiReq = IncomingMessage & { body?: Record<string, unknown> };
@@ -8,7 +8,12 @@ type ApiRes = ServerResponse & {
   json: (body: unknown) => void;
 };
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+function maxBytesForType(contentType: string): number {
+  const t = contentType.toLowerCase();
+  if (t.startsWith('video/')) return 100 * 1024 * 1024; // 100 MB
+  if (t.startsWith('audio/')) return 30 * 1024 * 1024; // 30 MB
+  return 10 * 1024 * 1024; // 10 MB images
+}
 
 export default async function handler(req: ApiReq, res: ApiRes) {
   if (req.method !== 'POST') {
@@ -31,12 +36,17 @@ export default async function handler(req: ApiReq, res: ApiRes) {
     return res.status(400).json({ error: 'fileName and contentType are required.' });
   }
 
-  if (!isAllowedImageType(contentType)) {
-    return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and AVIF images are allowed.' });
+  if (!isAllowedMediaType(contentType)) {
+    return res.status(400).json({
+      error: 'Allowed types: images (JPEG, PNG, WebP, AVIF), video (MP4, WebM, MOV), audio (MP3, M4A, OGG, WAV).',
+    });
   }
 
-  if (byteSize > MAX_UPLOAD_BYTES) {
-    return res.status(400).json({ error: 'Image must be 10 MB or smaller.' });
+  const maxBytes = maxBytesForType(contentType);
+  if (byteSize > maxBytes) {
+    return res.status(400).json({
+      error: `File exceeds the ${Math.round(maxBytes / (1024 * 1024))} MB limit for this media type.`,
+    });
   }
 
   try {

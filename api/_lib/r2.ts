@@ -8,6 +8,22 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/avif',
 ]);
 
+const ALLOWED_VIDEO_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
+
+const ALLOWED_AUDIO_TYPES = new Set([
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/ogg',
+  'audio/wav',
+  'audio/webm',
+]);
+
 export function hasR2Config(): boolean {
   return Boolean(
     process.env.R2_ACCOUNT_ID &&
@@ -41,9 +57,14 @@ export function isAllowedImageType(contentType: string): boolean {
   return ALLOWED_IMAGE_TYPES.has(contentType.toLowerCase());
 }
 
+export function isAllowedMediaType(contentType: string): boolean {
+  const t = contentType.toLowerCase();
+  return ALLOWED_IMAGE_TYPES.has(t) || ALLOWED_VIDEO_TYPES.has(t) || ALLOWED_AUDIO_TYPES.has(t);
+}
+
 export function sanitizeFolder(folder: string): string {
   const cleaned = folder.toLowerCase().replace(/[^a-z0-9-]/g, '');
-  const allowed = new Set(['hero', 'courses', 'team', 'publications', 'passport', 'general']);
+  const allowed = new Set(['hero', 'courses', 'team', 'publications', 'updates', 'passport', 'general']);
   return allowed.has(cleaned) ? cleaned : 'general';
 }
 

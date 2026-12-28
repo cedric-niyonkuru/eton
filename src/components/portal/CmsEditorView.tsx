@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, Plus, CheckCircle2, ExternalLink, Upload } from 'lucide-react';
 import { useEton } from '../../context/EtonContext';
 import { Course, Entity, NewsEventItem, TeamMember } from '../../types/eton';
-import { R2Folder, uploadImageToR2 } from '../../lib/r2Upload';
+import { R2Folder, uploadImageToR2, uploadMediaToR2 } from '../../lib/r2Upload';
 
 export const CmsEditorView: React.FC = () => {
   const {
@@ -40,6 +40,7 @@ export const CmsEditorView: React.FC = () => {
   const [contactEmail, setContactEmail] = useState(db.siteContent.contactEmail);
   const [contactPhone, setContactPhone] = useState(db.siteContent.contactPhone);
   const [contactLocation, setContactLocation] = useState(db.siteContent.contactLocation);
+  const [officeHours, setOfficeHours] = useState(db.siteContent.officeHours);
   const [heroImageUrl, setHeroImageUrl] = useState(db.siteContent.heroImageUrl);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
@@ -67,13 +68,17 @@ export const CmsEditorView: React.FC = () => {
   const [cDesc, setCDesc] = useState('');
   const [cImageUrl, setCImageUrl] = useState('');
 
-  // New news/event state
+  // New news/event state (supports Photo, Gallery, Video/YouTube, Audio)
   const [nTitle, setNTitle] = useState('');
   const [nKind, setNKind] = useState<NewsEventItem['kind']>('Project');
+  const [nEntity, setNEntity] = useState(db.entities[0]?.id || 'eton-org');
   const [nDate, setNDate] = useState(new Date().toISOString().slice(0, 10));
   const [nLocation, setNLocation] = useState('Karengera Sector, Nyamasheke District, Rwanda');
   const [nSummary, setNSummary] = useState('');
   const [nMediaUrl, setNMediaUrl] = useState('');
+  const [nGalleryUrls, setNGalleryUrls] = useState('');
+  const [nVideoUrl, setNVideoUrl] = useState('');
+  const [nAudioUrl, setNAudioUrl] = useState('');
 
   if (!hasPermission('cms_edit')) {
     return (
@@ -106,6 +111,26 @@ export const CmsEditorView: React.FC = () => {
     }
   };
 
+  const handleR2MediaUpload = async (
+    file: File | undefined,
+    folder: R2Folder,
+    kind: 'image' | 'video' | 'audio',
+    slotKey: string,
+    onSuccess: (url: string) => void
+  ) => {
+    if (!file) return;
+    setUploadingSlot(slotKey);
+    setUploadNotice(null);
+    const res = await uploadMediaToR2(file, folder, kind);
+    setUploadingSlot(null);
+    if (res.ok && res.publicUrl) {
+      onSuccess(res.publicUrl);
+      flash(`Uploaded ${kind} to Cloudflare R2.`);
+    } else {
+      setUploadNotice(res.error || `Unable to upload ${kind} right now.`);
+    }
+  };
+
   const handleSaveGeneral = (e: React.FormEvent) => {
     e.preventDefault();
     updateSiteContent({
@@ -119,6 +144,7 @@ export const CmsEditorView: React.FC = () => {
       contactEmail,
       contactPhone,
       contactLocation,
+      officeHours,
     });
     flash('Public website copy updated live.');
   };
@@ -207,19 +233,46 @@ export const CmsEditorView: React.FC = () => {
   const handleAddNews = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nTitle.trim()) return;
+    const extraGallery = nGalleryUrls
+      .split(/\n|,/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const primaryImage = nMediaUrl.trim() || extraGallery[0] || undefined;
+    const gallery = Array.from(new Set([primaryImage, ...extraGallery].filter(Boolean) as string[]));
+    const video = nVideoUrl.trim() || undefined;
+    const audio = nAudioUrl.trim() || undefined;
+    const isYouTube = Boolean(video && /(youtube\.com|youtu\.be)/i.test(video));
+    const mediaType: NewsEventItem['mediaType'] = video
+      ? isYouTube
+        ? 'youtube'
+        : 'video'
+      : audio
+        ? 'audio'
+        : primaryImage
+          ? 'image'
+          : undefined;
     const item: NewsEventItem = {
       id: `ne-${Date.now()}`,
       title: nTitle.trim(),
       kind: nKind,
-      entityId: db.entities[0]?.id || 'eton-org',
+      entityId: nEntity,
       date: nDate,
       location: nLocation.trim() || 'Karengera Sector, Nyamasheke District, Rwanda',
       summary: nSummary.trim(),
-      mediaUrl: nMediaUrl.trim() || undefined,
+      mediaUrl: primaryImage,
+      mediaUrls: gallery.length > 0 ? gallery : undefined,
+      mediaType,
+      videoUrl: video,
+      audioUrl: audio,
       published: true,
     };
     saveNewsEvent(item);
-    setNTitle(''); setNSummary(''); setNMediaUrl('');
+    setNTitle('');
+    setNSummary('');
+    setNMediaUrl('');
+    setNGalleryUrls('');
+    setNVideoUrl('');
+    setNAudioUrl('');
     flash('Update published to Latest News & Ongoing Projects.');
   };
 
@@ -335,7 +388,7 @@ export const CmsEditorView: React.FC = () => {
                 <textarea rows={2} value={aboutVision} onChange={(e) => setAboutVision(e.target.value)} className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#DDE3EC]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#DDE3EC]">
               <div>
                 <label className="block text-xs font-medium text-[#475569] mb-1">Contact Email</label>
                 <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
@@ -347,6 +400,10 @@ export const CmsEditorView: React.FC = () => {
               <div>
                 <label className="block text-xs font-medium text-[#475569] mb-1">Location</label>
                 <input type="text" value={contactLocation} onChange={(e) => setContactLocation(e.target.value)} className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#475569] mb-1">Working Days / Office Hours</label>
+                <input type="text" value={officeHours} onChange={(e) => setOfficeHours(e.target.value)} placeholder="Monday – Friday (5 working days per week)" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
               </div>
             </div>
           </div>
@@ -640,8 +697,13 @@ export const CmsEditorView: React.FC = () => {
 
       {tab === 'updates' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddNews} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-3">
-            <h2 className="font-display text-lg font-medium text-[#0B2545]">Post News or Event</h2>
+          <form onSubmit={handleAddNews} className="bg-white border border-[#DDE3EC] rounded-lg p-5 space-y-4">
+            <div>
+              <h2 className="font-display text-lg font-medium text-[#0B2545]">Post News, Project, Photo, Video, or Audio</h2>
+              <p className="text-xs text-[#5B6B82] mt-0.5">
+                Supports single or multi-photo galleries, YouTube or Cloudflare R2 videos, and MP3/M4A/OGG/WAV audio stories.
+              </p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input type="text" required value={nTitle} onChange={(e) => setNTitle(e.target.value)} placeholder="Headline" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
               <select value={nKind} onChange={(e) => setNKind(e.target.value as NewsEventItem['kind'])} className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
@@ -649,15 +711,89 @@ export const CmsEditorView: React.FC = () => {
                 <option value="News">News</option>
                 <option value="Photo">Photo</option>
                 <option value="Video">Video</option>
+                <option value="Audio">Audio</option>
                 <option value="Update">Update</option>
               </select>
               <input type="date" value={nDate} onChange={(e) => setNDate(e.target.value)} className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" value={nLocation} onChange={(e) => setNLocation(e.target.value)} placeholder="Location" className="h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
-              <input type="text" required value={nSummary} onChange={(e) => setNSummary(e.target.value)} placeholder="Short summary" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
+              <select value={nEntity} onChange={(e) => setNEntity(e.target.value)} className="h-10 px-3 bg-white border border-[#C3CDDC] rounded-md text-sm">
+                {db.entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </select>
+              <input type="text" value={nLocation} onChange={(e) => setNLocation(e.target.value)} placeholder="Location" className="sm:col-span-2 h-10 px-3 border border-[#C3CDDC] rounded-md text-sm" />
             </div>
-            <input type="text" value={nMediaUrl} onChange={(e) => setNMediaUrl(e.target.value)} placeholder="Photo / media URL (optional — Cloudflare R2)" className="w-full h-10 px-3 border border-[#C3CDDC] rounded-md text-sm font-mono" />
+            <textarea rows={2} required value={nSummary} onChange={(e) => setNSummary(e.target.value)} placeholder="Story, project summary, or reflection notes" className="w-full p-3 border border-[#C3CDDC] rounded-md text-sm" />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[#DDE3EC]">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[#475569]">Cover Photo URL (R2)</label>
+                <div className="flex gap-2">
+                  <input type="text" value={nMediaUrl} onChange={(e) => setNMediaUrl(e.target.value)} placeholder="https://media.../photo.jpg" className="flex-1 min-w-0 h-9 px-2.5 border border-[#C3CDDC] rounded-md text-xs font-mono" />
+                  <label className="h-9 px-2.5 inline-flex items-center justify-center gap-1 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingSlot === 'upd-img' ? '…' : 'Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleR2MediaUpload(f, 'updates', 'image', 'upd-img', setNMediaUrl);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[#475569]">Video URL (YouTube or R2 MP4)</label>
+                <div className="flex gap-2">
+                  <input type="text" value={nVideoUrl} onChange={(e) => setNVideoUrl(e.target.value)} placeholder="YouTube or .mp4 URL" className="flex-1 min-w-0 h-9 px-2.5 border border-[#C3CDDC] rounded-md text-xs font-mono" />
+                  <label className="h-9 px-2.5 inline-flex items-center justify-center gap-1 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingSlot === 'upd-vid' ? '…' : 'Video'}</span>
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleR2MediaUpload(f, 'updates', 'video', 'upd-vid', setNVideoUrl);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[#475569]">Audio URL (R2 MP3 / M4A / OGG)</label>
+                <div className="flex gap-2">
+                  <input type="text" value={nAudioUrl} onChange={(e) => setNAudioUrl(e.target.value)} placeholder="https://media.../story.mp3" className="flex-1 min-w-0 h-9 px-2.5 border border-[#C3CDDC] rounded-md text-xs font-mono" />
+                  <label className="h-9 px-2.5 inline-flex items-center justify-center gap-1 border border-[#C3CDDC] bg-[#F6F8FB] hover:bg-[#EDF1F7] rounded-md text-xs font-medium text-[#0B2545] cursor-pointer whitespace-nowrap shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingSlot === 'upd-aud' ? '…' : 'Audio'}</span>
+                    <input
+                      type="file"
+                      accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/webm"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleR2MediaUpload(f, 'updates', 'audio', 'upd-aud', setNAudioUrl);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#475569] mb-1">Additional Gallery Photo URLs (optional, one per line)</label>
+              <textarea rows={2} value={nGalleryUrls} onChange={(e) => setNGalleryUrls(e.target.value)} placeholder="https://media.../photo-2.jpg" className="w-full p-2.5 border border-[#C3CDDC] rounded-md text-xs font-mono" />
+            </div>
+
             <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-medium rounded-md">
               <Plus className="w-4 h-4" /> Publish Update
             </button>
@@ -665,13 +801,22 @@ export const CmsEditorView: React.FC = () => {
 
           <div className="bg-white border border-[#DDE3EC] rounded-lg divide-y divide-[#DDE3EC]">
             {db.newsEvents.length === 0 ? (
-              <p className="p-6 text-sm text-[#5B6B82]">No news or project updates published yet.</p>
+              <p className="p-6 text-sm text-[#5B6B82]">No news or project updates published yet. Use the form above to add photos, videos, or audio stories.</p>
             ) : db.newsEvents.map((item) => (
               <div key={item.id} className="p-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs text-[#5B6B82]">{item.kind} · {item.date} · {item.location}</p>
+                <div className="min-w-0">
+                  <p className="text-xs text-[#5B6B82]">
+                    {[item.kind, item.mediaType ? item.mediaType.toUpperCase() : '', item.date, item.location].filter(Boolean).join(' · ')}
+                  </p>
                   <p className="font-medium text-[#0B2545] mt-0.5">{item.title}</p>
                   <p className="text-sm text-[#475569] mt-1">{item.summary}</p>
+                  <p className="text-[11px] font-mono text-[#5B6B82] mt-1">
+                    {[
+                      item.mediaUrls?.length ? `${item.mediaUrls.length} photo(s)` : item.mediaUrl ? '1 photo' : '',
+                      item.videoUrl ? 'Video attached' : '',
+                      item.audioUrl ? 'Audio attached' : '',
+                    ].filter(Boolean).join(' · ')}
+                  </p>
                 </div>
                 <button type="button" onClick={() => deleteNewsEvent(item.id)} aria-label={`Delete ${item.title}`} className="p-2 text-[#5B6B82] hover:text-red-700 shrink-0">
                   <Trash2 className="w-4 h-4" />

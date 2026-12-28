@@ -20,7 +20,7 @@ import {
 import { INITIAL_SEED } from '../data/seed';
 import { TRANSLATIONS } from '../data/translations';
 
-const STORAGE_KEY = 'eton_ecosystem_db_v6';
+const STORAGE_KEY = 'eton_ecosystem_db_v8';
 const SESSION_KEY = 'eton_ecosystem_session_v1';
 const LANG_KEY = 'eton_ecosystem_lang_v1';
 

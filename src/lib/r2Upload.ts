@@ -1,4 +1,4 @@
-export type R2Folder = 'hero' | 'courses' | 'team' | 'publications' | 'passport' | 'general';
+export type R2Folder = 'hero' | 'courses' | 'team' | 'publications' | 'updates' | 'passport' | 'general';
 
 export interface UploadResult {
   ok: boolean;
@@ -7,17 +7,50 @@ export interface UploadResult {
   error?: string;
 }
 
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'audio/wav', 'audio/webm'];
+
 /**
- * Requests a short-lived presigned URL from /api/upload-url (Vercel serverless route)
- * and uploads the selected image directly from the browser to Cloudflare R2.
+ * Uploads an image, video, or audio file directly to Cloudflare R2 via /api/upload-url.
  */
-export async function uploadImageToR2(file: File, folder: R2Folder): Promise<UploadResult> {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+export async function uploadMediaToR2(
+  file: File,
+  folder: R2Folder,
+  kind: 'image' | 'video' | 'audio' | 'any' = 'any'
+): Promise<UploadResult> {
+  const allowed =
+    kind === 'image'
+      ? IMAGE_TYPES
+      : kind === 'video'
+        ? VIDEO_TYPES
+        : kind === 'audio'
+          ? AUDIO_TYPES
+          : [...IMAGE_TYPES, ...VIDEO_TYPES, ...AUDIO_TYPES];
+
   if (!allowed.includes(file.type)) {
-    return { ok: false, error: 'Choose a JPEG, PNG, WebP, or AVIF image.' };
+    return {
+      ok: false,
+      error:
+        kind === 'video'
+          ? 'Choose an MP4, WebM, or MOV video file.'
+          : kind === 'audio'
+            ? 'Choose an MP3, M4A, OGG, or WAV audio file.'
+            : 'Choose a JPEG, PNG, WebP, or AVIF image.',
+    };
   }
-  if (file.size > 10 * 1024 * 1024) {
-    return { ok: false, error: 'Image size must be 10 MB or smaller.' };
+
+  const maxBytes = file.type.startsWith('video/')
+    ? 100 * 1024 * 1024
+    : file.type.startsWith('audio/')
+      ? 30 * 1024 * 1024
+      : 10 * 1024 * 1024;
+
+  if (file.size > maxBytes) {
+    return {
+      ok: false,
+      error: `File size must be ${Math.round(maxBytes / (1024 * 1024))} MB or smaller.`,
+    };
   }
 
   try {
@@ -65,4 +98,11 @@ export async function uploadImageToR2(file: File, folder: R2Folder): Promise<Upl
       error: 'Direct R2 uploads become active once deployed on Vercel with your R2_* credentials.',
     };
   }
+}
+
+/**
+ * Backward-compatible helper for image-only uploads.
+ */
+export async function uploadImageToR2(file: File, folder: R2Folder): Promise<UploadResult> {
+  return uploadMediaToR2(file, folder, 'image');
 }

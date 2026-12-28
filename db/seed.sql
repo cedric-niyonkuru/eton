@@ -16,7 +16,7 @@ VALUES
     'To nurture people whose character, leadership and entrepreneurial thinking contribute to meaningful transformation.',
     ARRAY['Discipleship', 'Leadership', 'Entrepreneurship'],
     'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
-    ''
+    'December 15, 2024'
   ),
   (
     'eton-enterprise',
@@ -27,7 +27,7 @@ VALUES
     'To strengthen the economic empowerment dimension of ETON''s entrepreneurship pillar by addressing challenges at their roots.',
     ARRAY['Entrepreneurship', 'Economic Empowerment', 'Sustainable Projects'],
     'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
-    ''
+    'August 5, 2026'
   ),
   (
     'eton-united-fc',
@@ -38,7 +38,7 @@ VALUES
     'To create environments where people come together through football and other games, build relationships and spread the ETON vision.',
     ARRAY['Football & Games', 'Unity & Discipline', 'Community Engagement'],
     'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
-    ''
+    'January 31, 2027'
   )
 ON CONFLICT (id) DO NOTHING;
 
@@ -62,10 +62,10 @@ INSERT INTO site_content (
     {"title":"Leadership Principles – Inspiring Minds","description":"Training servant leaders who model integrity, wisdom, and vision while uniting others to solve problems."},
     {"title":"Entrepreneurship Skills – Empowering Hands","description":"Practical skills to create businesses, jobs, and sustainable community-based economic growth."}
   ]'::jsonb,
-  'niyonkuru044@gmail.com',
+  'cedric@etonafrica.org',
   '+250 780 468 200',
   'Karengera Sector, Nyamasheke District, Western Province, Rwanda',
-  '',
+  'Monday – Friday (5 working days per week)',
   '© 2026 Empowerment Transformational Outreach Network (ETON)'
 ) ON CONFLICT (id) DO NOTHING;
 

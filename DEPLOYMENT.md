@@ -8,7 +8,7 @@ Tailored for your stack: **Neon (PostgreSQL)** · **Cloudflare R2** · **Vercel*
 
 1. Create a new project in the [Neon Console](https://console.neon.tech) (choose a region close to Rwanda/East Africa, such as `eu-central-1` Frankfurt or `af-south-1` if available).
 2. Open the **SQL Editor** in Neon and run `db/schema.sql` once.
-3. Run `db/seed.sql` once to seed the 4 ETON entities, initial CMS content, chat channels, and the Founder & CEO identity (`founder@eton.rw`).
+3. Run `db/seed.sql` once to seed the 3 ETON institutions, initial CMS content, chat channels, and the Founder & CEO identity (`niyonkuru044@gmail.com`).
    - Immediately replace `'CHANGE_ME_ON_DEPLOY'` in `db/seed.sql` before running, or rotate the password right after seeding.
 4. Copy the **pooled** connection string (`postgresql://...?sslmode=require`) for Vercel's `DATABASE_URL` variable.
 
@@ -57,14 +57,19 @@ Tailored for your stack: **Neon (PostgreSQL)** · **Cloudflare R2** · **Vercel*
 
 ## 4. Connect Spaceship Domain via Cloudflare DNS
 
-1. Add your domain in the **Cloudflare Dashboard** and copy the two assigned Cloudflare nameservers (e.g., `ada.ns.cloudflare.com`, `bob.ns.cloudflare.com`).
+**Ownership & Security Policy:**
+- Register and hold the **Spaceship** domain account under the Founder & CEO email: **`niyonkuru044@gmail.com`**.
+- Keep the **account login, recovery email, and two-factor authentication (2FA)** strictly under **ETON's control**.
+- Technical developers receive **delegated technical access only** for DNS/nameserver configuration.
+
+1. Add `etonafrica.org` in the **Cloudflare Dashboard** and copy the two assigned Cloudflare nameservers (e.g., `ada.ns.cloudflare.com`, `bob.ns.cloudflare.com`).
 2. In **Spaceship → Domain Manager → Nameservers**, switch from Spaceship default nameservers to **Custom Nameservers** and paste the two Cloudflare nameservers.
-3. In **Vercel → Project Settings → Domains**, add both `yourdomain.com` and `www.yourdomain.com`.
+3. In **Vercel → Project Settings → Domains**, add both `etonafrica.org` and `www.etonafrica.org`.
 4. In **Cloudflare → DNS → Records**, add the records Vercel displays:
    - `A` record: Name `@`, Content `76.76.21.21`, Proxy status **DNS only** (grey cloud during SSL verification)
    - `CNAME` record: Name `www`, Target `cname.vercel-dns.com`, Proxy status **DNS only**
    - Once Vercel marks both domains valid and SSL active, you may keep **DNS only** (recommended for Vercel edge caching) or enable proxy with **SSL/TLS mode = Full (strict)**.
-   - Your R2 custom domain `media.yourdomain.com` stays **Proxied** via Cloudflare R2 automatically.
+   - Your R2 custom domain `media.etonafrica.org` stays **Proxied** via Cloudflare R2 automatically.
 
 ---
 

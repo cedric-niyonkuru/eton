@@ -36,6 +36,7 @@ export interface Entity {
   focusAreas: string[];
   location: string;
   established: string;
+  foundedDate?: string;
   logoUrl?: string;
   visiblePublicly: boolean;
 }
@@ -110,12 +111,16 @@ export interface Publication {
 export interface NewsEventItem {
   id: string;
   title: string;
-  kind: 'News' | 'Project' | 'Photo' | 'Video' | 'Update';
+  kind: 'News' | 'Project' | 'Photo' | 'Video' | 'Audio' | 'Update';
   entityId: string;
   date: string;
   location: string;
   summary: string;
   mediaUrl?: string;
+  mediaUrls?: string[];
+  mediaType?: 'image' | 'video' | 'audio' | 'youtube';
+  videoUrl?: string;
+  audioUrl?: string;
   published: boolean;
 }
 
