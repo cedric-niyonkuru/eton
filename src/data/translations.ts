@@ -3,6 +3,7 @@ import { Language } from '../types/eton';
 export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   en: {
     brand: 'ETON Africa',
+    navHome: 'Home',
     navAbout: 'About',
     navPrograms: 'Programs',
     navOverview: 'Overview',
@@ -48,6 +49,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   },
   rw: {
     brand: 'ETON Africa',
+    navHome: 'Ahabanza',
     navAbout: 'Abo Turi Bo',
     navPrograms: 'Porogaramu',
     navOverview: 'Incamake',

@@ -119,8 +119,9 @@ export const PublicSite: React.FC = () => {
     { page: 'contact', label: t('navContact') },
   ];
 
-  // Strict Top Bar Contract: 5 concise single-line links
+  // Top bar links including Home
   const navLinks: { page: PublicPage; label: string }[] = [
+    { page: 'home', label: t('navHome') },
     { page: 'about', label: t('navAbout') },
     { page: 'programs', label: t('navPrograms') },
     { page: 'overview', label: t('navOverview') },
@@ -618,34 +619,40 @@ export const PublicSite: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {[
             {
+              page: 'home' as PublicPage,
+              title: '1. Home Page',
+              desc: 'Welcome message, About ETON in brief, our three impact areas, and how we empower communities.',
+              actionLabel: 'Back to top',
+            },
+            {
               page: 'about' as PublicPage,
               title: '2. About Us',
               desc: 'Our story, calling, mission, vision, goal, motto, objectives, and organizational philosophy.',
+              actionLabel: 'Open page',
             },
             {
               page: 'programs' as PublicPage,
               title: '3. Our Programs',
               desc: 'Five community-rooted programs spanning opportunity exploration, skills, discipleship, and partnerships.',
+              actionLabel: 'Open page',
             },
             {
               page: 'overview' as PublicPage,
               title: '4. ETON Africa Overview',
               desc: 'One Vision. Different Institutions. Shared Transformation across ETON Organization, ETON Social Enterprise Ltd, and ETON United FC.',
+              actionLabel: 'Open page',
             },
             {
               page: 'get-involved' as PublicPage,
               title: '5. Get Involved with ETON',
               desc: 'Pray with us, volunteer your skills and time, partner with ETON, invest in sustainable projects, or support our work.',
+              actionLabel: 'Open page',
             },
             {
               page: 'updates' as PublicPage,
               title: '6. Latest News & Ongoing Projects',
               desc: 'Photos, videos, audio, and stories shared by ETON staff as transformation happens.',
-            },
-            {
-              page: 'contact' as PublicPage,
-              title: 'Contact ETON',
-              desc: `${sc.contactLocation} · ${sc.officeHours}`,
+              actionLabel: 'Open page',
             },
           ].map((item) => (
             <button
@@ -661,11 +668,29 @@ export const PublicSite: React.FC = () => {
                 <p className="mt-2 text-xs leading-relaxed text-[#475569]">{item.desc}</p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#166534]">
-                <span>Open page</span>
+                <span>{item.actionLabel}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </span>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => navigatePublic('contact')}
+            className="group sm:col-span-2 lg:col-span-3 text-left bg-white border border-[#DDE3EC] hover:border-[#0B2545]/40 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+          >
+            <div>
+              <h3 className="font-display text-lg font-medium text-[#0B2545] group-hover:underline underline-offset-4">
+                7. Contact ETON
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                {sc.contactLocation} · {sc.officeHours} · {sc.contactEmail}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#166534] whitespace-nowrap shrink-0">
+              <span>Open page</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
         </div>
       </section>
 
@@ -1167,7 +1192,7 @@ export const PublicSite: React.FC = () => {
               <div>
                 <label htmlFor="gi-body" className="block text-sm font-medium text-[#132033] mb-1.5">
                   {actionKind === 'Donation Note'
-                    ? 'Description of what you wish your donation to support'
+                    ? 'What you wish your donation to support (optional)'
                     : actionKind === 'Invest in Sustainable Projects'
                       ? 'Description of the investment you intend'
                       : actionKind === 'Partner with ETON'
@@ -1252,6 +1277,16 @@ export const PublicSite: React.FC = () => {
                       {copiedAccount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedAccount ? 'Copied' : 'Copy'}</span>
                     </button>
+                  </div>
+                  <div className="mt-3 p-3 bg-[#F6F8FB] border border-[#DDE3EC] rounded-md space-y-2 text-xs leading-relaxed text-[#475569]">
+                    <p>
+                      <strong className="font-medium text-[#0B2545]">Why this account?</strong>{' '}
+                      ETON Social Enterprise Ltd is currently the only legally registered entity within the ETON Africa ecosystem. To uphold proper stewardship, legality, and transparent financial accountability, all bank contributions are received through this registered account.
+                    </p>
+                    <p>
+                      <strong className="font-medium text-[#0B2545]">Donation purpose (optional):</strong>{' '}
+                      When sending a contribution, you are welcome to clarify what you wish it to be used for — either in your transfer reference or via the form below — so it can be appropriately directed and accounted for.
+                    </p>
                   </div>
                 </div>
 
@@ -2068,7 +2103,7 @@ export const PublicSite: React.FC = () => {
             {t('brand')}
           </button>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475569]" aria-label="Primary">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#475569]" aria-label="Primary">
             {navLinks.map((item) => {
               const active = publicPage === item.page;
               return (
@@ -2205,6 +2240,9 @@ export const PublicSite: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-white/80">
+            <button type="button" onClick={() => navigatePublic('home')} className="hover:text-white">
+              {t('navHome')}
+            </button>
             <button type="button" onClick={() => navigatePublic('updates')} className="hover:text-white">
               {t('navUpdates')}
             </button>
